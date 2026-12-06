@@ -10,6 +10,7 @@ def train_epoch(
     optimizer: Optimizer,
     *,
     hard_labels: bool,
+    smoothing: float = 0.0,
 ) -> float:
     model.train()
     loss_fn = nn.BCEWithLogitsLoss()
@@ -17,7 +18,10 @@ def train_epoch(
     sample_count = 0
 
     for images, fractions in loader:
-        targets = (fractions >= 0.5).to(fractions.dtype) if hard_labels else fractions
+        targets = fractions
+        if hard_labels:
+            targets = (fractions >= 0.5).to(fractions.dtype)
+            targets = targets * (1.0 - smoothing) + 0.5 * smoothing
 
         optimizer.zero_grad()
         loss = loss_fn(model(images), targets)

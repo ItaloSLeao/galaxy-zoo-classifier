@@ -39,7 +39,12 @@ def main() -> None:
     val_loader = DataLoader(val_data, batch_size=4)
     train_eval_loader = DataLoader(train_data, batch_size=4, shuffle=False)
 
-    for regime in ("soft", "hard"):
+    smoothing = 2.0 * sum(
+        min(fraction, 1.0 - fraction) for _, fraction in train_data.samples
+    ) / len(train_data)
+    print(f"Label smoothing pareado: {smoothing:.4f}")
+
+    for regime in ("soft", "hard", "smooth"):
         train_loader = DataLoader(
             train_data,
             batch_size=4,
@@ -50,7 +55,13 @@ def main() -> None:
         optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
         for epoch in range(1, args.epochs + 1):
-            loss = train_epoch(model, train_loader, optimizer, hard_labels=regime == "hard")
+            loss = train_epoch(
+                model,
+                train_loader,
+                optimizer,
+                hard_labels=regime in {"hard", "smooth"},
+                smoothing=smoothing if regime == "smooth" else 0.0,
+            )
             print(f"{regime} | época {epoch} | loss={loss:.4f}")
 
         train_f1, train_confusion = evaluate(model, train_eval_loader)
