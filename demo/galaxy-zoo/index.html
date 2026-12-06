@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Classifique braços espirais com três modelos treinados no Galaxy Zoo 2 e compare os resultados do teste oficial.">
+<title>Galaxy Zoo 2 • Classificador de braços espirais</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="shell top-inner">
+    <a class="brand" href="#classificar"><span class="brand-mark" aria-hidden="true"></span><span>Galaxy Zoo <b>2</b></span></a>
+    <nav aria-label="Navegação principal">
+      <a href="#classificar" data-nav="classificar">Classificar</a>
+      <a href="#resultados" data-nav="resultados">Resultados do teste</a>
+    </nav>
+    <span class="top-note">Estudo de visão computacional</span>
+  </div>
+</header>
+
+<main id="main">
+  <section id="classificar" class="view" aria-labelledby="classify-title">
+    <div class="hero">
+      <div class="hero-image" aria-hidden="true"></div>
+      <div class="shell hero-body">
+        <h1 id="classify-title">Esta galáxia tem<br>braços espirais?</h1>
+        <p>Compare três versões da mesma rede neural em uma imagem do Galaxy Zoo 2 ou em uma imagem sua.</p>
+        <div class="hero-actions">
+          <button type="button" data-upload class="button solid">Escolher imagem</button>
+          <a href="#resultados" class="button outline">Ver resultados do teste</a>
+        </div>
+        <a href="https://science.nasa.gov/asset/hubble/spiral-galaxy-m74/" target="_blank" rel="noopener noreferrer" class="hero-caption">Messier 74 · Hubble · créditos no rodapé</a>
+      </div>
+    </div>
+
+    <div class="shell content">
+      <div class="section-lead">
+        <h2>Classificador</h2>
+        <p>JPG, PNG ou WebP · até 12 MB · processamento local</p>
+      </div>
+      <div class="workspace">
+        <figure class="specimen" id="drop-zone">
+          <div class="specimen-head">
+            <span id="photo-label">Imagem selecionada</span>
+            <span id="dimensions"></span>
+          </div>
+          <div class="photo-stage">
+            <div class="photo-frame">
+              <img id="photo" alt="">
+              <span class="frame-corners" aria-hidden="true"></span>
+            </div>
+            <p id="drag-message">Arraste a imagem para cá</p>
+          </div>
+          <figcaption class="specimen-foot">
+            <span id="photo-id"></span>
+            <button type="button" data-upload class="button small outline">Trocar imagem</button>
+          </figcaption>
+        </figure>
+
+        <section class="prediction" aria-labelledby="predict-title">
+          <div class="predict-head">
+            <h3 id="predict-title">Previsões</h3>
+            <label class="seed-select">Semente <select id="infer-seed" aria-label="Semente da inferência"></select></label>
+          </div>
+          <p class="predict-label">Escore para presença de braços espirais</p>
+          <div id="model-scores" class="score-list"></div>
+          <div id="vote-reference" class="vote-reference" hidden></div>
+          <p class="technical">O limiar de classificação é 0,50. O escore vem da saída sigmoide do modelo.</p>
+        </section>
+      </div>
+      <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden>
+      <p id="status" class="status" role="status" aria-live="polite">Carregando o estudo…</p>
+      <div class="examples-section">
+        <div class="section-lead">
+          <h2>Exemplos do teste</h2>
+          <p>Selecione uma galáxia para ver os votos e as previsões.</p>
+        </div>
+        <div id="examples" class="examples"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultados" class="view" aria-labelledby="results-title" hidden>
+    <div class="results-intro">
+      <div class="shell results-intro-inner">
+        <div>
+          <h1 id="results-title">Resultados no<br>teste oficial</h1>
+          <p><span id="study-count"></span> galáxias foram avaliadas nos três regimes, com cinco sementes por regime.</p>
+        </div>
+        <div class="effect">
+          <span class="effect-number" id="effect-number"></span>
+          <strong>Ganho médio de F1-macro do <i>soft</i> sobre o <i>smooth</i></strong>
+          <p id="effect-ci" hidden></p>
+        </div>
+      </div>
+    </div>
+    <div class="shell content dashboard">
+      <div id="metric-cards" class="metric-cards" aria-label="F1-macro médio no teste"></div>
+      <div class="dashboard-grid">
+        <section class="dash-panel">
+          <div class="dash-head">
+            <div><h2>Desempenho por semente</h2><p id="chart-desc">Uma linha por regime de treino.</p></div>
+            <label class="select-only"><span class="sr-only">Métrica do gráfico</span>
+              <select id="chart-metric">
+                <option value="f1">F1-macro</option>
+                <option value="pos">Recall com braços</option>
+                <option value="neg">Recall sem braços</option>
+              </select>
+            </label>
+          </div>
+          <div class="chart" id="chart-wrap"><canvas id="chart" aria-label="Gráfico de desempenho por semente" aria-describedby="metric-table-title" role="img"></canvas></div>
+          <div class="chart-caption"><div id="legend"></div><span id="chart-value" aria-live="polite"></span></div>
+          <details class="exact-values">
+            <summary id="metric-table-title">Ver valores exatos</summary>
+            <table id="metric-table"></table>
+          </details>
+        </section>
+        <section class="dash-panel confusion-panel">
+          <div class="dash-head"><div><h2>Matriz de confusão</h2><p>Linhas: referência · Colunas: previsão.</p></div></div>
+          <div class="confusion-controls">
+            <div id="matrix-regimes" class="switch" aria-label="Regime da matriz"></div>
+            <label class="seed-select">Semente <select id="matrix-seed" aria-label="Semente da matriz"></select></label>
+          </div>
+          <div id="confusion-table"></div>
+          <p id="matrix-summary" class="technical" aria-live="polite"></p>
+        </section>
+      </div>
+      <details class="methods">
+        <summary>Como foi feita a comparação</summary>
+        <div class="method-grid">
+          <div><h3>Treino pareado</h3><p>Uma CNN, 4.096 imagens de treino, 1.024 de validação e 20 épocas. Em cada semente, os três regimes partiram dos mesmos pesos e receberam os lotes na mesma ordem.</p></div>
+          <div><h3>Rótulos de referência</h3><p>O teste considera galáxias com pelo menos cinco votos na pergunta sobre braços espirais e maioria estrita. A classe de referência segue a maioria.</p></div>
+          <div><h3>Intervalo de confiança</h3><p>Bootstrap pareado por galáxia, estratificado por classe, com os cinco modelos de cada regime fixos. O intervalo se refere à diferença média de F1-macro entre soft e smooth.</p></div>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="shell footer-inner">
+    <div><strong>Galaxy Zoo 2</strong><p>Imagens de exemplo e votos: <a href="https://huggingface.co/datasets/mwalmsley/gz2" target="_blank" rel="noopener noreferrer">mwalmsley/gz2</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p></div>
+    <p class="credit">Imagem de capa: <a href="https://science.nasa.gov/asset/hubble/spiral-galaxy-m74/" target="_blank" rel="noopener noreferrer">NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration; Acknowledgment: R. Chandar (University of Toledo) and J. Miller (University of Michigan)</a>. Recorte e ajuste de cor.</p>
+  </div>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>
