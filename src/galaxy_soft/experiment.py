@@ -37,6 +37,7 @@ def main() -> None:
     torch.manual_seed(args.seed)
     initial_model = SpiralCNN()
     val_loader = DataLoader(val_data, batch_size=4)
+    train_eval_loader = DataLoader(train_data, batch_size=4, shuffle=False)
 
     for regime in ("soft", "hard"):
         train_loader = DataLoader(
@@ -51,6 +52,10 @@ def main() -> None:
         for epoch in range(1, args.epochs + 1):
             loss = train_epoch(model, train_loader, optimizer, hard_labels=regime == "hard")
             print(f"{regime} | época {epoch} | loss={loss:.4f}")
+
+        train_f1, train_confusion = evaluate(model, train_eval_loader)
+        print(f"{regime} | F1-macro de treino: {train_f1:.4f}")
+        print(f"{regime} | matriz de treino: {train_confusion.tolist()}")
 
         f1, confusion = evaluate(model, val_loader)
         print(f"{regime} | F1-macro de validação: {f1:.4f}")
