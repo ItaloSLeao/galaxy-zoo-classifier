@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68,<81"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "galaxy-soft"
+version = "0.1.0"
+description = "Estudo de rótulos suaves na classificação de braços espirais"
+requires-python = ">=3.11"
+
+[project.scripts]
+galaxy-soft = "galaxy_soft.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
