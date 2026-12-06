@@ -17,7 +17,11 @@ def train_epoch(
     loss_sum = 0.0
     sample_count = 0
 
+    device = next(model.parameters()).device
+
     for images, fractions in loader:
+        images = images.to(device)
+        fractions = fractions.to(device)
         targets = fractions
         if hard_labels:
             targets = (fractions >= 0.5).to(fractions.dtype)

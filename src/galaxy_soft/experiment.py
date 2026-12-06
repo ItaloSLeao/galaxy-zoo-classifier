@@ -16,10 +16,15 @@ def main() -> None:
     parser.add_argument("data_dir", type=Path)
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     args = parser.parse_args()
+
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA indisponível neste ambiente")
 
     if args.epochs < 1:
         parser.error("--epochs deve ser pelo menos 1")
+
 
     image_dir = args.data_dir / "images"
     train_data = GalaxySpiralDataset(args.data_dir / "train.csv", image_dir)
@@ -51,7 +56,7 @@ def main() -> None:
             shuffle=True,
             generator=torch.Generator().manual_seed(args.seed),
         )
-        model = deepcopy(initial_model)
+        model = deepcopy(initial_model).to(args.device)
         optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
         for epoch in range(1, args.epochs + 1):

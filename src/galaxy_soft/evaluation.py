@@ -11,7 +11,11 @@ def evaluate(
     model.eval()
     confusion = torch.zeros((2, 2), dtype=torch.int64)
 
+    device = next(model.parameters()).device
+
     for images, fractions in loader:
+        images = images.to(device)
+        fractions = fractions.to(device)
         targets = (fractions >= 0.5).long()
         predictions = (model(images) >= 0).long()
         counts = torch.bincount(2 * targets + predictions, minlength=4)
