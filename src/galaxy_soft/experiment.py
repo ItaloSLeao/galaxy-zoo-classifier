@@ -21,6 +21,7 @@ def main() -> None:
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--predictions-dir", type=Path)
+    parser.add_argument("--checkpoints-dir", type=Path)
     args = parser.parse_args()
 
     if args.device == "cuda" and not torch.cuda.is_available():
@@ -88,6 +89,14 @@ def main() -> None:
             validation_logits[regime] = logits
         print(f"{regime} | F1-macro de validação: {f1:.4f}")
         print(f"{regime} | matriz de confusão: {confusion.tolist()}")
+
+        if args.checkpoints_dir is not None:
+            args.checkpoints_dir.mkdir(parents=True, exist_ok=True)
+            checkpoint = args.checkpoints_dir / f"{regime}_seed_{args.seed}.pt"
+            partial = checkpoint.with_suffix(".pt.partial")
+            torch.save(model.state_dict(), partial)
+            partial.replace(checkpoint)
+            print(f"Checkpoint: {checkpoint}")
 
 
     if args.predictions_dir is not None:
