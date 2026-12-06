@@ -5,6 +5,8 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader
 
+import csv
+
 from galaxy_soft.dataset import GalaxySpiralDataset
 from galaxy_soft.evaluation import evaluate
 from galaxy_soft.model import SpiralCNN
@@ -18,6 +20,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--predictions-dir", type=Path)
     args = parser.parse_args()
 
     if args.device == "cuda" and not torch.cuda.is_available():
@@ -45,13 +48,15 @@ def main() -> None:
 
     torch.manual_seed(args.seed)
     initial_model = SpiralCNN()
-    val_loader = DataLoader(val_data, batch_size=args.batch_size)
+    val_loader = DataLoader(val_data, batch_size=args.batch_size, shuffle=False)
     train_eval_loader = DataLoader(train_data, batch_size=args.batch_size, shuffle=False)
 
     smoothing = 2.0 * sum(
         min(fraction, 1.0 - fraction) for _, fraction in train_data.samples
     ) / len(train_data)
     print(f"Label smoothing pareado: {smoothing:.4f}")
+
+    validation_logits: dict[str, list[float]] = {}
 
     for regime in ("soft", "hard", "smooth"):
         train_loader = DataLoader(
@@ -77,10 +82,48 @@ def main() -> None:
         print(f"{regime} | F1-macro de treino: {train_f1:.4f}")
         print(f"{regime} | matriz de treino: {train_confusion.tolist()}")
 
-        f1, confusion = evaluate(model, val_loader)
+        logits = [] if args.predictions_dir is not None else None
+        f1, confusion = evaluate(model, val_loader, logits_out=logits)
+        if logits is not None:
+            validation_logits[regime] = logits
         print(f"{regime} | F1-macro de validação: {f1:.4f}")
         print(f"{regime} | matriz de confusão: {confusion.tolist()}")
 
 
+    if args.predictions_dir is not None:
+        args.predictions_dir.mkdir(parents=True, exist_ok=True)
+        destination = args.predictions_dir / f"val_seed_{args.seed}.csv"
+        partial = destination.with_suffix(".csv.partial")
+
+        with (
+            (args.data_dir / "val.csv").open(encoding="utf-8", newline="") as source,
+            partial.open("w", encoding="utf-8", newline="") as output,
+        ):
+            reader = csv.DictReader(source)
+            writer = csv.writer(output)
+            writer.writerow([
+                "id_str", "spiral_vote_fraction", "total_votes", "reference_class",
+                "soft_logit", "soft_class",
+                "hard_logit", "hard_class",
+                "smooth_logit", "smooth_class",
+            ])
+
+            for row, soft, hard, smooth in zip(
+                reader,
+                validation_logits["soft"],
+                validation_logits["hard"],
+                validation_logits["smooth"],
+                strict=True,
+            ):
+                fraction = row["spiral_vote_fraction"]
+                writer.writerow([
+                    row["id_str"], fraction, row["total_votes"], int(float(fraction) >= 0.5),
+                    soft, int(soft >= 0),
+                    hard, int(hard >= 0),
+                    smooth, int(smooth >= 0),
+                ])
+
+        partial.replace(destination)
+        print(f"Previsões de validação: {destination}")
 if __name__ == "__main__":
     main()

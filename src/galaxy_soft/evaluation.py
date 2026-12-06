@@ -7,6 +7,8 @@ from torch.utils.data import DataLoader
 def evaluate(
     model: nn.Module,
     loader: DataLoader,
+    *,
+    logits_out: list[float] | None = None,
 ) -> tuple[float, torch.Tensor]:
     model.eval()
     confusion = torch.zeros((2, 2), dtype=torch.int64)
@@ -17,7 +19,10 @@ def evaluate(
         images = images.to(device)
         fractions = fractions.to(device)
         targets = (fractions >= 0.5).long()
-        predictions = (model(images) >= 0).long()
+        logits = model(images)
+        predictions = (logits >= 0).long()
+        if logits_out is not None:
+            logits_out.extend(logits.cpu().tolist())
         counts = torch.bincount(2 * targets + predictions, minlength=4)
         confusion += counts.reshape(2, 2).cpu()
 
