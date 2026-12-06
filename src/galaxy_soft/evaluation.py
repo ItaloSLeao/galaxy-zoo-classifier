@@ -1,0 +1,27 @@
+import torch
+from torch import nn
+from torch.utils.data import DataLoader
+
+
+@torch.inference_mode()
+def evaluate(
+    model: nn.Module,
+    loader: DataLoader,
+) -> tuple[float, torch.Tensor]:
+    model.eval()
+    confusion = torch.zeros((2, 2), dtype=torch.int64)
+
+    for images, fractions in loader:
+        targets = (fractions >= 0.5).long()
+        predictions = (model(images) >= 0).long()
+        counts = torch.bincount(2 * targets + predictions, minlength=4)
+        confusion += counts.reshape(2, 2).cpu()
+
+    if confusion.sum().item() == 0:
+        raise ValueError("O conjunto de validação está vazio.")
+
+    true_positives = confusion.diag()
+    denominators = confusion.sum(dim=1) + confusion.sum(dim=0)
+    f1_by_class = 2 * true_positives / denominators.clamp_min(1)
+
+    return f1_by_class.mean().item(), confusion
