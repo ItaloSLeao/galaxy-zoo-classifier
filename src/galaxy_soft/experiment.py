@@ -17,6 +17,7 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--batch-size", type=int, default=4)
     args = parser.parse_args()
 
     if args.device == "cuda" and not torch.cuda.is_available():
@@ -24,6 +25,9 @@ def main() -> None:
 
     if args.epochs < 1:
         parser.error("--epochs deve ser pelo menos 1")
+
+    if args.batch_size < 1:
+        parser.error("--batch-size deve ser pelo menos 1")
 
 
     image_dir = args.data_dir / "images"
@@ -41,8 +45,8 @@ def main() -> None:
 
     torch.manual_seed(args.seed)
     initial_model = SpiralCNN()
-    val_loader = DataLoader(val_data, batch_size=4)
-    train_eval_loader = DataLoader(train_data, batch_size=4, shuffle=False)
+    val_loader = DataLoader(val_data, batch_size=args.batch_size)
+    train_eval_loader = DataLoader(train_data, batch_size=args.batch_size, shuffle=False)
 
     smoothing = 2.0 * sum(
         min(fraction, 1.0 - fraction) for _, fraction in train_data.samples
@@ -52,7 +56,7 @@ def main() -> None:
     for regime in ("soft", "hard", "smooth"):
         train_loader = DataLoader(
             train_data,
-            batch_size=4,
+            batch_size=args.batch_size,
             shuffle=True,
             generator=torch.Generator().manual_seed(args.seed),
         )
