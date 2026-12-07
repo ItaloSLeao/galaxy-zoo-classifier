@@ -74,14 +74,6 @@ No regime `smooth`, tanto a galáxia com oito votos favoráveis em dez quanto a 
 
 ### Dos pixels ao logit
 
-```mermaid
-flowchart LR
-    A["Imagem RGB 128 × 128"] --> B["16 filtros 3 × 3 e max pooling"]
-    B --> C["32 filtros 3 × 3 e média espacial"]
-    C --> D["512 ativações e camada linear"]
-    D --> E["Logit, sigmoide e limiar 0,50"]
-```
-
 A [SpiralCNN](src/galaxy_soft/model.py) tem **5.601 parâmetros**. Redimensionei as imagens para 128 × 128 com reamostragem bilinear e converti as intensidades para o intervalo de 0 a 1. A rede usa **Adam**, com taxa de aprendizado de **0,001**, e `BCEWithLogitsLoss`, em **20 épocas** com lotes de **32**.
 
 Para cada semente de **42 a 46**, os três regimes partiram dos mesmos pesos iniciais, receberam as mesmas imagens e seguiram a mesma ordem de lotes. O treino e a validação foram selecionados de partições estratificadas e fixas do split oficial `train`. A avaliação final carregou os checkpoints das últimas épocas e usou o split oficial `test`, com **5.888 imagens da classe 0** e **4.634 da classe 1**. As previsões são alinhadas por `id_str` e semente.
@@ -141,7 +133,7 @@ A demo usa os cinco ZIPs de treino final, um por semente, e o ZIP com as previs�
 python -m galaxy_soft.demo
 ```
 
-Abra [http://127.0.0.1:8000](http://127.0.0.1:8000). Se os arquivos estiverem em outras pastas, use `--checkpoints-dir` e `--results-zip`. O código, as capturas e o vídeo estão no repositório. Os pesos, os ZIPs de resultados e a base extraída são artefatos externos.
+Abra [`http://127.0.0.1:8000`](http://127.0.0.1:8000). Se os arquivos estiverem em outras pastas, use `--checkpoints-dir` e `--results-zip`. O código, as capturas e o vídeo estão no repositório. Os pesos, os ZIPs de resultados e a base extraída são artefatos externos.
 
 <details>
 <summary>Comandos de preparação, treino e avaliação</summary>
