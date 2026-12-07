@@ -12,11 +12,12 @@ Construí uma pequena rede convolucional em PyTorch e uma demo para colocar as p
   <a href="#demo"><img src="./imgs/readme/ver-demo.svg" alt="Ver a demo"></a>
   <a href="#resultados"><img src="./imgs/readme/resultados.svg" alt="Resultados do teste"></a>
   <a href="#execução-local"><img src="./imgs/readme/executar-localmente.svg" alt="Executar localmente"></a>
+  <a href="https://huggingface.co/aitalo/galaxy-soft"><img src="https://img.shields.io/badge/Hugging%20Face-FFD21E?style=for-the-badge&amp;logo=huggingface&amp;logoColor=111827" height="30" alt="Ver o modelo no Hugging Face"></a>
 </p>
 
 ## Demo
 
-Em **Classificar**, escolha uma imagem JPG, PNG ou WebP e uma semente. Os três modelos avaliam a mesma foto. Cada barra mostra o escore de um modelo, e o veredito abaixo resume a maioria das três previsões. Em **Resultados do teste**, dá para escolher uma galáxia e comparar esse placar com os votos de quem a classificou.
+Em `Classificar`, escolha uma imagem JPG, PNG ou WebP e uma semente. Os três modelos avaliam a mesma foto. Cada barra mostra o escore de um modelo, e o veredito abaixo resume a maioria das três previsões. Em `Resultados do teste`, dá para escolher uma galáxia e comparar esse placar com os votos de quem a classificou.
 
 
 **01. Entrada da demo**
