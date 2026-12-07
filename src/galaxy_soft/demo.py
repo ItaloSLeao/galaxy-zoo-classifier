@@ -207,7 +207,7 @@ def handler_for(web_root: Path, models: dict, study: dict) -> type[BaseHTTPReque
 
 
 def main() -> None:
-    data_dir = Path.home() / "galaxy-zoo-data"
+    data_dir = Path(__file__).resolve().parents[2] / "artifacts"
     parser = argparse.ArgumentParser(description="Abre a demo local do Galaxy Zoo 2.")
     parser.add_argument("--checkpoints-dir", type=Path, default=data_dir / "checkpoints")
     parser.add_argument(
