@@ -110,7 +110,7 @@ async function showImage(file) {
     $("photo").hidden = false;
     $("photo-placeholder").hidden = true;
     $("photo-label").textContent = "Imagem enviada";
-    $("replace-photo").textContent = "Trocar imagem";
+    $("replace-photo-label").textContent = "Trocar imagem";
     $("photo-id").textContent = file.name;
     $("photo-id").title = file.name;
     $("dimensions").textContent = width + " × " + height + " px";

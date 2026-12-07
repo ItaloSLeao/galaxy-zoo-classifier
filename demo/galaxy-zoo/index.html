@@ -10,9 +10,20 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<svg aria-hidden="true" hidden>
+  <symbol id="spiral-galaxy" viewBox="0 0 48 48">
+    <path d="M26 24c2 5-7 9-12 2C8 18 15 7 24 6c6-1 12 1 16 5M22 24c-2-5 7-9 12-2 6 8-1 19-10 20-6 1-12-1-16-5"
+          fill="none" stroke="currentColor" stroke-linecap="round"/>
+    <path d="M7 15c2-5 6-9 11-11m23 29c-2 5-6 9-11 11" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".48"/>
+    <circle cx="24" cy="24" r="2.4" fill="currentColor"/>
+  </symbol>
+</svg>
 <header class="top">
   <div class="shell top-inner">
-    <a class="brand" href="#classificar"><span class="brand-mark" aria-hidden="true"></span><span>Galaxy Zoo <b>2</b></span></a>
+    <a class="brand" href="#classificar">
+      <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#spiral-galaxy"/></svg>
+      <span>Galaxy Zoo <b>II</b></span>
+    </a>
     <nav aria-label="Navegação principal">
       <a href="#classificar" data-nav="classificar">Classificar</a>
       <a href="#resultados" data-nav="resultados">Resultados do teste</a>
@@ -27,8 +38,12 @@
       <div class="hero-scene" aria-hidden="true">
         <div class="hero-image"></div>
         <div class="death-star"></div>
-        <div class="fighter fighter-rebel"><span></span></div>
-        <div class="fighter fighter-imperial"><span></span></div>
+        <span class="debris debris-panel"></span>
+        <span class="debris debris-splinter"></span>
+        <span class="debris debris-plating"></span>
+        <span class="debris debris-shard"></span>
+        <div class="fighter fighter-rebel"><span class="fighter-hull"></span><span class="fighter-bolts"></span></div>
+        <div class="fighter fighter-imperial"><span class="fighter-hull"></span><span class="fighter-bolts"></span></div>
       </div>
       <div class="hero-crawl" aria-hidden="true">
         <div class="crawl-text">
@@ -40,7 +55,7 @@
         <h1 id="classify-title" tabindex="-1">Esta galáxia tem <span>braços espirais<span class="title-punctuation">?</span></span></h1>
         <p>Compare três versões da mesma rede neural em uma imagem do Galaxy Zoo 2 ou em uma imagem sua.</p>
         <div class="hero-actions">
-          <button type="button" data-upload class="button solid"><span class="button-upload" aria-hidden="true"></span>Escolher imagem</button>
+          <button type="button" data-upload class="button upload-button"><span class="button-upload" aria-hidden="true"></span>Escolher imagem</button>
           <a href="#resultados" class="button outline">Ver resultados do teste</a>
         </div>
       </div>
@@ -60,14 +75,17 @@
           <div class="photo-stage">
             <div class="photo-frame">
               <img id="photo" alt="" hidden>
-              <p id="photo-placeholder">Arraste uma imagem para cá</p>
+              <div id="photo-placeholder" class="photo-placeholder">
+                <svg class="photo-hologram" aria-hidden="true" focusable="false"><use href="#spiral-galaxy"/></svg>
+                <p>Arraste uma imagem para cá</p>
+              </div>
               <span class="frame-corners" aria-hidden="true"></span>
             </div>
             <p id="drag-message">Arraste a imagem para cá</p>
           </div>
           <figcaption class="specimen-foot">
             <span id="photo-id"></span>
-            <button type="button" id="replace-photo" data-upload class="button small outline">Escolher imagem</button>
+            <button type="button" data-upload class="button small upload-button"><span class="button-upload" aria-hidden="true"></span><span id="replace-photo-label">Escolher imagem</span></button>
           </figcaption>
         </figure>
 
