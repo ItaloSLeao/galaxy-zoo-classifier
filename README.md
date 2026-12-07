@@ -59,7 +59,7 @@ Em `Classificar`, escolha uma imagem JPG, PNG ou WebP e uma semente. Os três mo
 
 ## Experimento
 
-Os voluntários do Galaxy Zoo 2 respondem a uma árvore de perguntas sobre cada galáxia. Para este experimento, selecionei imagens com pelo menos cinco votos na pergunta sobre braços espirais e uma maioria estrita a favor ou contra. Essa maioria serve de referência no teste. [Dados e votos do Galaxy Zoo 2](https://huggingface.co/datasets/mwalmsley/gz2).
+Os voluntários do Galaxy Zoo 2 respondem a uma árvore de perguntas sobre cada galáxia. Para este experimento, selecionei imagens com pelo menos cinco votos na pergunta sobre braços espirais e uma maioria estrita a favor ou contra. Essa maioria serve de referência no teste. [`Dados e votos do Galaxy Zoo 2`](https://huggingface.co/datasets/mwalmsley/gz2).
 
 Das imagens da partição oficial de treino, usei **4.096 para treinar** e **1.024 para validar**. Reservei a partição oficial de teste para avaliar os 15 modelos ao fim do experimento.
 
@@ -119,7 +119,7 @@ python -m pip install -e '.[train,data]'
 A demo usa os cinco ZIPs de treino final, um por semente, e o ZIP com as previsões do teste oficial. O servidor procura os arquivos nesta estrutura por padrão.
 
 ```text
-~/galaxy-zoo-data/
+/artifacts/
 ├── checkpoints/
 │   ├── gz2_treino_final_seed_42.zip
 │   ├── gz2_treino_final_seed_43.zip
@@ -134,12 +134,16 @@ A demo usa os cinco ZIPs de treino final, um por semente, e o ZIP com as previs�
 python -m galaxy_soft.demo
 ```
 
-Abra [`http://127.0.0.1:8000`](http://127.0.0.1:8000). Se os arquivos estiverem em outras pastas, use `--checkpoints-dir` e `--results-zip`. O código, as capturas e o vídeo estão no repositório. Os pesos, os ZIPs de resultados e a base extraída são artefatos externos.
+Abra [`http://127.0.0.1:8000`](http://127.0.0.1:8000). Se os arquivos estiverem em outras pastas, use `--checkpoints-dir` e `--results-zip`. O código, as capturas e o vídeo estão no repositório. Os pesos, os ZIPs de resultados e a base extraída estão no projeto.
 
 <details>
 <summary>Comandos de preparação, treino e avaliação</summary>
 
-A preparação usa a revisão [`7d1040d`](https://huggingface.co/datasets/mwalmsley/gz2/commit/7d1040db6ae5da099c710e3a6114349d846481d4). O ponto de entrada das partições é `gz2_train_votes.csv`, extraído dos cinco Parquets de treino, com `id_str` e as três colunas de contagem exportadas para a pergunta sobre braços espirais. As constantes em [`labels.py`](src/galaxy_soft/labels.py) registram os nomes exatos.
+Execute os comandos na raiz do repositório. Ajuste `DATA_DIR` para a pasta em que você guardou o `gz2_train_votes.csv`.
+
+A preparação usa a revisão [`7d1040d`](https://huggingface.co/datasets/mwalmsley/gz2/commit/7d1040db6ae5da099c710e3a6114349d846481d4) do Galaxy Zoo 2. O ponto de entrada das partições é `gz2_train_votes.csv`, extraído dos cinco Parquets de treino, com `id_str` e as três colunas de contagem de votos para a pergunta sobre braços espirais. As constantes em [`labels.py`](src/galaxy_soft/labels.py) registram os nomes exatos.
+
+### Preparação e treino
 
 ```bash
 DATA_DIR="$HOME/galaxy-zoo-data"
@@ -153,11 +157,19 @@ for seed in 42 43 44 45 46; do
     --predictions-dir "$DATA_DIR/validation" \
     --checkpoints-dir "$DATA_DIR/model-weights"
 done
-
-python -m galaxy_soft.final_test "$DATA_DIR" "$DATA_DIR/checkpoints"
 ```
 
-Use `--device cpu` em uma instalação sem CUDA. A rotina `final_test` espera os ZIPs da rodada registrada, cada um contendo `code_commit.txt` e os três arquivos `<regime>_seed_<semente>.pt`. Esses ZIPs são distintos da pasta de pesos `.pt` gerada pelo comando de treino. O módulo verifica a procedência dos pesos e a ausência de IDs de treino no teste oficial.
+Use `--device cpu` em uma instalação sem CUDA.
+
+### Avaliação no teste oficial
+
+Depois de gerar as partições, você pode avaliar os 15 modelos publicados sem repetir o treino.
+
+```bash
+python -m galaxy_soft.final_test "$DATA_DIR" artifacts/checkpoints
+```
+
+O primeiro argumento aponta para a pasta de dados. O segundo aponta para os cinco ZIPs da rodada registrada. Cada ZIP contém `code_commit.txt` e os três arquivos `<regime>_seed_<semente>.pt`. A rotina verifica a procedência dos pesos e a ausência de IDs de treino no teste oficial.
 
 </details>
 
