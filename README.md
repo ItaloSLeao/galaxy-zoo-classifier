@@ -1,43 +1,66 @@
 <p align="center">
-  <img src="imgs/readme/galaxy-soft-banner.webp" alt="Galaxy Soft — pesquisa sobre braços espirais em galáxias. Uma galáxia cobre e violeta sobre fundo escuro." width="100%">
+  <a href="./imgs/video.mp4"><img src="./imgs/readme/demo-preview.gif" width="100%" alt="Abertura animada do classificador Galaxy Zoo II, com a galáxia Messier 101 ao fundo"></a>
 </p>
 
-# Galaxy Soft
+# Galaxy Soft 🌌
 
-**Visão computacional · Galaxy Zoo 2 · UESB**
+Se oito pessoas enxergam braços espirais em uma galáxia e duas discordam, que número a rede deveria aprender? No Galaxy Zoo 2, essa imagem recebe a mesma classe majoritária que outra com dez votos a favor. Foi essa diferença entre **oito de dez** e **dez de dez** que me levou a treinar a mesma rede de três maneiras.
 
-Uma CNN classifica a presença de braços espirais em imagens de galáxias. O experimento compara três formas de usar os votos dos voluntários no treinamento e mede se **a fração de votos de cada galáxia** melhora a previsão em relação à maioria simples e à suavização uniforme.
+Construí uma pequena rede convolucional em PyTorch e uma demo para colocar as previsões ao lado dos votos. No teste com **10.522 galáxias**, treinar com a fração de votos de cada imagem deu o melhor F1-macro nas cinco sementes.
 
-[Ver a demo](#demo) · [Ler o experimento](#experimento) · [Conferir os resultados](#resultados) · [Executar localmente](#execução-local) · [Abrir os notebooks](notebooks/)
-
-| 4.096 imagens de treino | 10.522 galáxias no teste | 15 checkpoints |
-| :--- | :--- | :--- |
-| 1.024 adicionais para validação | Mesmo conjunto para os três regimes | Três regimes pareados em cinco sementes |
+<p>
+  <a href="#demo"><img src="https://img.shields.io/badge/Ver_a_demo-164752?style=for-the-badge&amp;logo=javascript&amp;logoColor=white" alt="Ver a demo"></a>
+  <a href="#resultados"><img src="https://img.shields.io/badge/Resultados-374363?style=for-the-badge" alt="Resultados do teste"></a>
+  <a href="#execução-local"><img src="https://img.shields.io/badge/Executar_localmente-25483F?style=for-the-badge&amp;logo=python&amp;logoColor=white" alt="Executar localmente"></a>
+</p>
 
 ## Demo
 
-[![Prévia animada da abertura da demo Galaxy Soft](imgs/readme/demo-preview.gif)](https://github.com/ItaloSLeao/galaxy-zoo-classifier/blob/main/imgs/video.mp4)
+Em **Classificar**, escolha uma imagem JPG, PNG ou WebP e uma semente. Os três modelos avaliam a mesma foto. Cada barra mostra o escore de um modelo, e o veredito abaixo resume a maioria das três previsões. Em **Resultados do teste**, dá para escolher uma galáxia e comparar esse placar com os votos de quem a classificou.
 
-[**Assistir à gravação original (MP4)**](https://github.com/ItaloSLeao/galaxy-zoo-classifier/blob/main/imgs/video.mp4) · [Baixar o vídeo](imgs/video.mp4?raw=true) · [Código da interface](demo/galaxy-zoo/)
 
-Envie um JPG, PNG ou WebP para comparar os três modelos na mesma semente. O painel exibe os escores sigmoidais, as classes previstas e o placar dos três modelos selecionados. A aba de resultados mostra F1-macro, recall por classe e matrizes de confusão do teste oficial. A inferência usa PyTorch em um servidor local.
+**01. Entrada da demo**
 
-<details>
-<summary>Ver capturas do classificador, do dashboard e dos exemplos</summary>
+![Capa do Galaxy Zoo II com os atalhos para escolher uma imagem e consultar o teste](./imgs/01-capa-galaxy-zoo-ii.png)
 
-| Classificador · maioria indica braços | Classificador · maioria indica ausência de braços |
-| :---: | :---: |
-| [![Resultado positivo no classificador](imgs/02-classificador-tem-espiral.png)](imgs/02-classificador-tem-espiral.png) | [![Resultado negativo no classificador](imgs/03-classificador-nao-tem-espiral.png)](imgs/03-classificador-nao-tem-espiral.png) |
+**02. Quando a maioria dos modelos vê braços**
 
-[![Dashboard com métricas por semente e matriz de confusão](imgs/04-resultados-do-teste-oficial.png)](imgs/04-resultados-do-teste-oficial.png)
+![Classificador exibindo a imagem enviada, os três escores e o veredito Tem espiral](./imgs/02-classificador-tem-espiral.png)
 
-[Entrada da demo](imgs/01-capa-galaxy-zoo-ii.png) · Exemplos do teste com [maioria positiva](imgs/05-exemplo-maioria-com-bracos.png), [votação apertada](imgs/06-exemplo-votacao-apertada.png) e [maioria negativa](imgs/07-exemplo-maioria-sem-bracos.png).
+**03. Quando a maioria dos modelos indica ausência de braços**
 
-</details>
+![Classificador exibindo os escores e o veredito Não tem espiral](./imgs/03-classificador-nao-tem-espiral.png)
+
+**04. O teste oficial**
+
+![Painel com o desempenho dos regimes por semente e a matriz de confusão](./imgs/04-resultados-do-teste-oficial.png)
+
+**05. Uma galáxia em que a maioria dos voluntários viu braços**
+
+![Votos dos voluntários e previsões dos modelos para o exemplo com maioria a favor de braços](./imgs/05-exemplo-maioria-com-bracos.png)
+
+**06. Uma votação apertada**
+
+![Comparação entre os modelos e os votos dos voluntários em uma galáxia com pouca concordância](./imgs/06-exemplo-votacao-apertada.png)
+
+**07. Uma galáxia em que a maioria dos voluntários votou pela ausência de braços**
+
+![Votos dos voluntários e previsões dos modelos para o exemplo com maioria sem braços](./imgs/07-exemplo-maioria-sem-bracos.png)
+
+## Tecnologias
+
+| Etapa | Ferramentas | Uso no projeto |
+| --- | --- | --- |
+| Imagens e votos | ![Hugging Face](https://img.shields.io/badge/Hugging_Face-FFD21E?style=flat-square&logo=huggingface&logoColor=222222) ![PyArrow](https://img.shields.io/badge/PyArrow-293B45?style=flat-square&logo=apachearrow&logoColor=white) | O Hugging Face Hub fornece os arquivos do GZ2. O PyArrow lê as imagens e as contagens de votos nos arquivos Parquet. |
+| Treino e inferência | ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white) ![PyTorch](https://img.shields.io/badge/PyTorch-B84327?style=flat-square&logo=pytorch&logoColor=white) ![Pillow](https://img.shields.io/badge/Pillow-384D63?style=flat-square) | O Pillow prepara as imagens RGB. O PyTorch treina a CNN e carrega os pesos para classificar novas imagens. |
+| Experimentos | ![Jupyter](https://img.shields.io/badge/Jupyter-824321?style=flat-square&logo=jupyter&logoColor=white) | Os notebooks registram o piloto em CPU, a validação em CUDA e a comparação dos três regimes em GPU. |
+| Interface da demo | ![HTML](https://img.shields.io/badge/HTML-B34727?style=flat-square&logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/CSS-4A4180?style=flat-square&logo=css&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=222222) | O navegador envia a imagem ao servidor Python local e apresenta as previsões, os gráficos e as matrizes de confusão. |
 
 ## Experimento
 
-O [Galaxy Zoo 2](https://huggingface.co/datasets/mwalmsley/gz2) registra votos em uma árvore de perguntas sobre morfologia. Usamos as respostas para a pergunta sobre **presença de braços espirais**. Cada exemplo elegível recebeu pelo menos **cinco votos nessa pergunta** e teve maioria estrita. A classe de referência para a avaliação segue essa maioria.
+Os voluntários do Galaxy Zoo 2 respondem a uma árvore de perguntas sobre cada galáxia. Para este experimento, selecionei imagens com pelo menos cinco votos na pergunta sobre braços espirais e uma maioria estrita a favor ou contra. Essa maioria serve de referência no teste. [Dados e votos do Galaxy Zoo 2](https://huggingface.co/datasets/mwalmsley/gz2).
+
+Das imagens da partição oficial de treino, usei **4.096 para treinar** e **1.024 para validar**. Reservei a partição oficial de teste para avaliar os 15 modelos ao fim do experimento.
 
 ### Três maneiras de treinar a mesma CNN
 
@@ -47,7 +70,7 @@ O [Galaxy Zoo 2](https://huggingface.co/datasets/mwalmsley/gz2) registra votos e
 | `soft` | Fração de votos “sim” de cada imagem | `0,800` |
 | `smooth` | Classe majoritária aproximada de 0,5 por uma intensidade uniforme | `0,816` |
 
-No controle `smooth`, a intensidade foi calculada somente sobre o subconjunto efetivo de treino e igualou o afastamento médio dos alvos `soft` em relação à classe majoritária. Na rodada final, a intensidade foi de aproximadamente **0,368**, gerando os alvos **0,184** e **0,816**. A comparação principal, `soft − smooth`, mede o ganho associado a preservar a concordância **por imagem** mesmo com um controle que já suaviza os alvos.
+No regime `smooth`, tanto a galáxia com oito votos favoráveis em dez quanto a que teve votação unânime recebem o alvo **0,816**. Toda imagem de maioria negativa recebe **0,184**. Calculei esses valores apenas com os dados de treino, usando uma intensidade de suavização de aproximadamente 0,368. Assim, `soft` e `smooth` se afastam da classe majoritária na mesma medida **em média**. A diferença é que, em `soft`, o alvo acompanha a votação de cada galáxia.
 
 ### Dos pixels ao logit
 
@@ -59,13 +82,13 @@ flowchart LR
     D --> E["Logit, sigmoide e limiar 0,50"]
 ```
 
-A [SpiralCNN](src/galaxy_soft/model.py) tem **5.601 parâmetros**. Redimensionamos as imagens para 128 × 128 com reamostragem bilinear e escalamos as intensidades para o intervalo de 0 a 1. A rede usa **Adam**, com taxa de aprendizado de **0,001**, e `BCEWithLogitsLoss`, em **20 épocas** com lotes de **32**.
+A [SpiralCNN](src/galaxy_soft/model.py) tem **5.601 parâmetros**. Redimensionei as imagens para 128 × 128 com reamostragem bilinear e converti as intensidades para o intervalo de 0 a 1. A rede usa **Adam**, com taxa de aprendizado de **0,001**, e `BCEWithLogitsLoss`, em **20 épocas** com lotes de **32**.
 
 Para cada semente de **42 a 46**, os três regimes partiram dos mesmos pesos iniciais, receberam as mesmas imagens e seguiram a mesma ordem de lotes. O treino e a validação foram selecionados de partições estratificadas e fixas do split oficial `train`. A avaliação final carregou os checkpoints das últimas épocas e usou o split oficial `test`, com **5.888 imagens da classe 0** e **4.634 da classe 1**. As previsões são alinhadas por `id_str` e semente.
 
 ## Resultados
 
-[![Diferenças pareadas de F1-macro entre soft e smooth nas cinco sementes. Ganho médio de 0,85 ponto percentual.](imgs/readme/teste-pareado.webp)](imgs/readme/teste-pareado.webp)
+Na semente 42, preservar a votação de cada imagem rendeu 2,33 pontos percentuais de F1-macro sobre a suavização uniforme. Na semente 44, a diferença foi de apenas 0,16 ponto. A tabela mostra as cinco repetições do mesmo teste.
 
 | Semente | `hard` | `smooth` | `soft` | `soft − smooth` |
 | :---: | ---: | ---: | ---: | ---: |
@@ -92,7 +115,7 @@ O `soft` recuperou mais galáxias com braços espirais, com uma queda de recall 
 
 ## Execução local
 
-Requer **Python 3.11 ou superior**. Na raiz do projeto:
+Com **Python 3.11 ou superior**, crie o ambiente na raiz do projeto.
 
 ```bash
 python -m venv .venv
@@ -100,7 +123,7 @@ source .venv/bin/activate
 python -m pip install -e '.[train,data]'
 ```
 
-A demo usa os cinco ZIPs de treino final, um por semente, e o ZIP com as previsões do teste oficial. Organize os artefatos fora do repositório:
+A demo usa os cinco ZIPs de treino final, um por semente, e o ZIP com as previsões do teste oficial. O servidor procura os arquivos nesta estrutura por padrão.
 
 ```text
 ~/galaxy-zoo-data/
@@ -157,7 +180,8 @@ Use `--device cpu` em uma instalação sem CUDA. A rotina `final_test` espera os
 
 ## Créditos
 
-**Ítalo Leão** · Ciência da Computação · Universidade Estadual do Sudoeste da Bahia (UESB).
+### Ítalo Leão
+
+Ciência da Computação na Universidade Estadual do Sudoeste da Bahia (UESB).
 
 - Dados e imagens de exemplo do [Galaxy Zoo 2](https://huggingface.co/datasets/mwalmsley/gz2), sob a licença indicada na distribuição, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). A árvore de classificação está descrita em [Willett et al. (2013)](https://doi.org/10.1093/mnras/stt1458).
-- A imagem de Messier 101 da interface tem seus créditos no [rodapé da demo](demo/galaxy-zoo/index.html). A ilustração da capa deste README foi gerada para o projeto.
