@@ -1,7 +1,7 @@
-@font-face{font-family:'Star Jedi';src:url(/assets/star-jedi.ttf) format('truetype');font-style:normal;font-display:swap}
-@font-face{font-family:'Falling Sky';src:url(/assets/falling-sky-regular.woff2) format('woff2');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:'Falling Sky';src:url(/assets/falling-sky-semibold.woff2) format('woff2');font-style:normal;font-weight:600;font-display:swap}
-@font-face{font-family:Geist;src:url(/assets/geist.woff2) format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:'Star Jedi';src:url(assets/star-jedi.ttf) format('truetype');font-style:normal;font-display:swap}
+@font-face{font-family:'Falling Sky';src:url(assets/falling-sky-regular.woff2) format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Falling Sky';src:url(assets/falling-sky-semibold.woff2) format('woff2');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:Geist;src:url(assets/geist.woff2) format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
 :root{--bg:#0c1012;--panel:#111719;--panel-dark:#0e1316;--line:#2a3538;--sub:#a7b2b1;--text:#eef0e8;--mint:#c4f2d3;--hard:#d6bd93;--smooth:#b6b9ec;--starlight:#f6d39a;--hologram:#8ff4ff;--display:"Star Jedi",Geist,system-ui,sans-serif;--reading:"Falling Sky",Geist,system-ui,sans-serif;--sans:Geist,system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -39,7 +39,7 @@ nav a[aria-current]::after{content:"";position:absolute;bottom:-1px;height:2px;l
 .hero-image {
   position: absolute;
   inset: 0 0 0 27%;
-  background: url(/assets/m101.webp) 52% 47% / cover no-repeat;
+  background: url(assets/m101.webp) 52% 47% / cover no-repeat;
   mask-image: linear-gradient(90deg, transparent, #000 29%);
 }
 

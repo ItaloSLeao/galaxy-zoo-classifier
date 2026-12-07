@@ -108,7 +108,7 @@ def read_study(results_zip: Path, assets_dir: Path) -> dict:
         if galaxy_id in reference:
             fraction, votes, _ = reference[galaxy_id]
             examples.append(
-                {**sample, "image": f"/assets/{galaxy_id}", "fraction": fraction, "votes": votes}
+                {**sample, "image": f"assets/{galaxy_id}", "fraction": fraction, "votes": votes}
             )
 
     return {
