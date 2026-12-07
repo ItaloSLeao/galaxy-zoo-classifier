@@ -1,0 +1,173 @@
+{
+  "repositorio": "https://github.com/ItaloSLeao/galaxy-zoo-classifier",
+  "commit_artefatos": "6c78c3e533ba6b7543be620457c427ffd8502800",
+  "commit_treino": "c6d1355207ebeebcf7ee119dc7da0a9600d3ff88",
+  "revisao_gz2": "7d1040db6ae5da099c710e3a6114349d846481d4",
+  "limiar": 0.5,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "bootstrap": {
+    "n": 2000,
+    "seed": 42,
+    "unidade": "galaxia, estratificado por classe",
+    "modelos": "fixos"
+  },
+  "modo_inferencia": "exemplos",
+  "dispositivo": "cpu",
+  "versoes": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0",
+    "openpyxl": "3.1.5"
+  },
+  "python": "3.13.18",
+  "entradas": [
+    {
+      "bytes": 110473,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/artifacts/checkpoints/gz2_treino_final_seed_42.zip",
+      "origem": "GitHub HTTPS",
+      "sha256": "dbb073fdfc9bc5fbbe576394e97ac461e3b2e9f4ae683c03f2700ef2bb5fd80b",
+      "arquivo": "artifacts/checkpoints/gz2_treino_final_seed_42.zip"
+    },
+    {
+      "bytes": 110575,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/artifacts/checkpoints/gz2_treino_final_seed_43.zip",
+      "origem": "GitHub HTTPS",
+      "sha256": "01b48215b8dfe438c3a91eb51ff28c6f47e6c26f3231ae14bf8ae254b05840dd",
+      "arquivo": "artifacts/checkpoints/gz2_treino_final_seed_43.zip"
+    },
+    {
+      "bytes": 110523,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/artifacts/checkpoints/gz2_treino_final_seed_44.zip",
+      "origem": "GitHub HTTPS",
+      "sha256": "ab647ff0f31c4603746ee2e2806eb29d81b5a82d2a7b7d1d01c9249df0f04c2d",
+      "arquivo": "artifacts/checkpoints/gz2_treino_final_seed_44.zip"
+    },
+    {
+      "bytes": 110660,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/artifacts/checkpoints/gz2_treino_final_seed_45.zip",
+      "origem": "GitHub HTTPS",
+      "sha256": "2a1749542a7758e47d98fdda899c67d7a854a1234f5c5e7741dc8f26a26fa7e5",
+      "arquivo": "artifacts/checkpoints/gz2_treino_final_seed_45.zip"
+    },
+    {
+      "bytes": 110522,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/artifacts/checkpoints/gz2_treino_final_seed_46.zip",
+      "origem": "GitHub HTTPS",
+      "sha256": "b8601b72a487e276498466f3f8e469fc4876326219aff6d4840f91c4abd8e4d7",
+      "arquivo": "artifacts/checkpoints/gz2_treino_final_seed_46.zip"
+    },
+    {
+      "bytes": 2148033,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/artifacts/gz2_test_final/gz2_resultados_teste_42_46.zip",
+      "origem": "GitHub HTTPS",
+      "sha256": "2c9490491765186734300db0c5665ac3dd3fb833cb907551dac4c8bfb957e4d4",
+      "arquivo": "artifacts/gz2_test_final/gz2_resultados_teste_42_46.zip"
+    },
+    {
+      "bytes": 111337,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/artifacts/checkpoints/gz2_previsoes_42_46.zip",
+      "origem": "GitHub HTTPS",
+      "sha256": "39bcfcbe45ea8be7708088c3622c1d8e9fdf560ad802e642a1fbc696dcec56b5",
+      "arquivo": "artifacts/checkpoints/gz2_previsoes_42_46.zip"
+    },
+    {
+      "bytes": 27349,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/notebooks/04_treino_final_galaxy_zoo.ipynb",
+      "origem": "GitHub HTTPS",
+      "sha256": "ffdf7cf0a381226a0858a90bcc77d4bf0c802b1a2c53b6376db2a58527d59b16",
+      "arquivo": "notebooks/04_treino_final_galaxy_zoo.ipynb"
+    },
+    {
+      "bytes": 629,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/src/galaxy_soft/model.py",
+      "origem": "GitHub HTTPS",
+      "sha256": "26b6cf6df6745ee2f954fcf6ad8302f1c8aef2a26ceac7756f9ee4fb690d7b87",
+      "arquivo": "src/galaxy_soft/model.py"
+    },
+    {
+      "bytes": 254,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/demo/galaxy-zoo/assets/examples.json",
+      "origem": "GitHub HTTPS",
+      "sha256": "dcbfb994155e7c8fa06651f7431fc26ff6f87528b3f8864cb94519b7e1758de2",
+      "arquivo": "demo/galaxy-zoo/assets/examples.json"
+    },
+    {
+      "bytes": 15857,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/demo/galaxy-zoo/assets/588017728153714755.jpg",
+      "origem": "GitHub HTTPS",
+      "sha256": "3f79616e2ba4d05d8900ce6c58223ea357e26530c1857b973d462217d360cb8a",
+      "arquivo": "demo/galaxy-zoo/assets/588017728153714755.jpg"
+    },
+    {
+      "bytes": 9865,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/demo/galaxy-zoo/assets/587741816775967026.jpg",
+      "origem": "GitHub HTTPS",
+      "sha256": "87c81a5d6c97013896ddd8f8f5328a37935b5f6104da3fbe19fd4a5c8d7eae8d",
+      "arquivo": "demo/galaxy-zoo/assets/587741816775967026.jpg"
+    },
+    {
+      "bytes": 15109,
+      "url": "https://raw.githubusercontent.com/ItaloSLeao/galaxy-zoo-classifier/6c78c3e533ba6b7543be620457c427ffd8502800/demo/galaxy-zoo/assets/587742568394653805.jpg",
+      "origem": "GitHub HTTPS",
+      "sha256": "8dfa684beff31ed1b5891885403c45bc56552b0ac05ebca11d880cc0f07ada63",
+      "arquivo": "demo/galaxy-zoo/assets/587742568394653805.jpg"
+    }
+  ],
+  "saidas": {
+    "LEIA_ME.md": "1f3aef996b45c880599baa7674f46b1c8fd31b6ebc36894465abca7a9c96f7e7",
+    "figuras/01_perfil_das_votacoes.png": "98009a1282a825479732c1c4eebb00ab793ef6ac82daee6772399eadf49b67fb",
+    "figuras/01_perfil_das_votacoes.svg": "657ef3e7b836db142ed9ad6dd06227ff103ad5e9cfa3ceb1ccc1d69acd675954",
+    "figuras/02_curvas_de_treino.png": "4d40a32119301dfa10931f17b1de4dcac23a3cba14b51e3e9b61b2db72b2e3f7",
+    "figuras/02_curvas_de_treino.svg": "c0abe9372269610c454ce4c2dc5e7bc6ee7ab159c1883d438310b9abbb999d38",
+    "figuras/03_validacao_teste.png": "98de587d53ddca4aa5f88be1d26812ef6b5f93dd1471d9ba9217fd357d835983",
+    "figuras/03_validacao_teste.svg": "2011a1c40babe3680a3f4428fbf7fa73f45e3e93b496f4520004d4cd003fb910",
+    "figuras/04_curvas_roc_pr_teste.png": "d7e65a51af692a7b2514160d4869df9e558a211990e7d668a393a22782099ab6",
+    "figuras/04_curvas_roc_pr_teste.svg": "f05410489c7706f3d81d1c3532e27424c86812bb1d6499a7c4a2fa30f67bd424",
+    "figuras/05_confusao_media_por_semente.png": "7f0b0bb42c8cfaf4f6392e4390fe084e8b1f20558a8a448c3fd041f4b02f08d9",
+    "figuras/05_confusao_media_por_semente.svg": "175458cbc4c3e359fded829b7696997bb52eb29dc73ef607175d721a03ad1548",
+    "figuras/06_ganhos_pareados_f1_macro.png": "14fd6601d38752c816391368c35b96bcbf52d6dbaa8e207fd962e35140fb87de",
+    "figuras/06_ganhos_pareados_f1_macro.svg": "910f048f5bd66899c5b464ea081f78d924088eb635e9c28ee3e871ab4946a175",
+    "figuras/07_calibracao_duas_referencias.png": "8301031dc27249b0ac1e97420d4da32d28a8ed8e97ee2c33131b91fcfe03763a",
+    "figuras/07_calibracao_duas_referencias.svg": "b1304bfe95c9f8788b87523b129681805b3fbbbb1a58f52a890747e12ec53caf",
+    "figuras/08_erros_pareados_por_votacao.png": "f575d5acc1005410d09c276e9a0f68d4c713611c2a90441df8810d2256e45ad3",
+    "figuras/08_erros_pareados_por_votacao.svg": "b989c80bb173581b47970d24a2f8f49e9f8d9d3bfa9ccfac8ab017973a535c4a",
+    "figuras/09_sensibilidade_limiar_validacao.png": "1480d4523e1e1976857e111e6abec6ecfa16d19079d5ce6f9f0106b50d47a087",
+    "figuras/09_sensibilidade_limiar_validacao.svg": "7be0bf23c9ba14ab7855ba7da7abadc0e25330cb5a2b0d54d56aa851661bfab1",
+    "tabelas/01_checkpoints.csv": "ca988823bc6c215dc259611e7a042677f0350c8d75dc355feffb1a201ba6ba4d",
+    "tabelas/02_versao_historica_validacao.csv": "762b5da926d8fb25867282444e756bb01a451b6fe668c63eb9bcb0ea992656d0",
+    "tabelas/03_coortes.csv": "93957d58967f2bffa3ecf6b8fcdec05ba76255f0939bb81beedbfe2a27cc2288",
+    "tabelas/04_distribuicao_votacao.csv": "1867fe49a4333024ae5af8e3644ed20325a8a351a64b32c4c13c3442e85b0f37",
+    "tabelas/05_historico_loss_original.csv": "d0ae76172633db999efe583e4fb395c45aa5c6e53d878445cdc10bda87d633c3",
+    "tabelas/06_f1_treino_original.csv": "a7f2a9eec5de7a954b3d610ad90804d45dfc0d6d3023dc803aef28a840ab14b8",
+    "tabelas/07_suavizacao_original.csv": "4380b285988a386b382ea6e6f4f2a2c2f71d2e5fb5181252eea80541c4ac4c4a",
+    "tabelas/08_metricas_particao_seed_regime.csv": "73cb842e3e782b1ec689da4fab99e1f2e25e06c4dbeff3e18c83714367d6cd07",
+    "tabelas/09_metricas_resumo_cinco_sementes.csv": "293b64a4ef1aa1ead7a5386421e49fe43e1c60218d2eb7d3557625214d30646c",
+    "tabelas/10_referencias_constantes.csv": "5238640138021b3635a366cc55cd462e2e089ebd3ac734e2fcc5e2a5e3d9257d",
+    "tabelas/11_matrizes_confusao.csv": "53b532b808c4a21f4c11e61acde0640c1080637028bdcf84949ad1cffc96c5b9",
+    "tabelas/12_validacao_vs_teste.csv": "74d3e0c400e4e619a0d9379f8e56cb39dad853d6e07c8fa1bd013965e7fe6936",
+    "tabelas/13_treino_val_teste.csv": "844e089922963f847fc46a5b49bbef811a7d876d1cb5e145c1175c13bdda9f93",
+    "tabelas/14_contrastes_bootstrap.csv": "3a5736217494e9f5aaa1e08fa0e8f86d2b756f6caa67affb5b9a3c4a868df98b",
+    "tabelas/15_deltas_por_semente.csv": "2d331eea589cacc5603d584ff524d687d479a733dc3ee018acb348257612636d",
+    "tabelas/16_deltas_metricas_secundarias.csv": "55c3d8627696e972460e8d1be18810e2a4cb474d67c2192b6a75beaaca603c98",
+    "tabelas/17_mcnemar_exploratorio_erros.csv": "eaa3b4a3eadf53a7e357678374055575d8513333216d2204a3400c43f90c2746",
+    "tabelas/18_calibracao_faixas.csv": "8390f343219d866046da52af2960b11162615895b175baddca64c72ada4eeea1",
+    "tabelas/19_calibracao_ece.csv": "a87f0a9d8fb7ac921d8bc5393a62f87a693ae2fed83393a1c0d0b94a2806db92",
+    "tabelas/20_desempenho_por_estrato.csv": "33f60cd92e2f3f1b63ec840738b6ab7e48202ec4399851c1cf6c588c96e147d3",
+    "tabelas/21_erros_pareados_por_estrato.csv": "529890a1e30b3de0de4d3fab5ba7e98400b2bb8f16c29112abdfc1d2466f658f",
+    "tabelas/22_varredura_limiar_validacao.csv": "29175a2f23255d8d2cc2dc1d8d5f99686e6cbaa6ae2ae959fbd48ad5bc54fd48",
+    "tabelas/23_inferencia_comparacao.csv": "d24f58631981c110a68837c7d9a6c7ca21b41c314f2429dca35691f3e349d309",
+    "tabelas/24_inferencia_resumo.csv": "2811857b4446b520b23b4a0b5c9af8ec4ffbc1169142d0c305e5fdc9317a5532",
+    "tabelas/25_inferencia_tempo.csv": "a800794066c4b4ac558d8c4ceeb033266a5b023b500a1341e39bf35978750f90",
+    "tabelas/27_proveniencia_artefatos.csv": "b5c5dcbb6cae63558cb5453fc8dffcbbc4f59d6eefbbcc97f3a9fc43bea7fe1b",
+    "tabelas/28_protocolo.csv": "8b4abe8011a09c5fec775c74eba757deeb1792870bda5d3d3238c428994f84a5",
+    "tabelas_galaxy_zoo.xlsx": "df01eb5c6683b24121d1bb4a0762f68bd55814ef58dfc5d1ace7a5af49d08afa"
+  }
+}

@@ -1,0 +1,11 @@
+﻿item,valor
+arquitetura,"SpiralCNN, 5.601 parâmetros"
+partições reportadas,4.096 treino; 1.024 validação; 10.522 teste oficial
+atribuição de braços,"classe 1 se fração de votos > 0,5"
+elegibilidade,mínimo de cinco votos e maioria estrita
+entrada,"RGB 128 × 128, reamostragem bilinear, escala [0, 1]"
+treino,"Adam lr 0,001; BCEWithLogitsLoss; 20 épocas; lote 32"
+limiar oficial,.50 (logit ≥ 0)
+hard,Alvo binário da classe majoritária
+smooth,Alvo binário suavizado com intensidade uniforme
+soft,Fração de votos a favor de braços espirais

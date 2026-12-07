@@ -1,0 +1,37 @@
+﻿margem,faixa_votos,reference_class,n,particao
+"até 0,10",5–9,0,31,validacao
+"até 0,10",5–9,1,14,validacao
+"até 0,10",10–19,0,27,validacao
+"até 0,10",10–19,1,36,validacao
+"até 0,10",20 ou mais,0,26,validacao
+"até 0,10",20 ou mais,1,19,validacao
+"0,10–0,25",5–9,0,66,validacao
+"0,10–0,25",5–9,1,18,validacao
+"0,10–0,25",10–19,0,47,validacao
+"0,10–0,25",10–19,1,36,validacao
+"0,10–0,25",20 ou mais,0,17,validacao
+"0,10–0,25",20 ou mais,1,57,validacao
+"acima de 0,25",5–9,0,252,validacao
+"acima de 0,25",5–9,1,12,validacao
+"acima de 0,25",10–19,0,52,validacao
+"acima de 0,25",10–19,1,37,validacao
+"acima de 0,25",20 ou mais,0,23,validacao
+"acima de 0,25",20 ou mais,1,254,validacao
+"até 0,10",5–9,0,345,teste
+"até 0,10",5–9,1,176,teste
+"até 0,10",10–19,0,255,teste
+"até 0,10",10–19,1,263,teste
+"até 0,10",20 ou mais,0,160,teste
+"até 0,10",20 ou mais,1,224,teste
+"0,10–0,25",5–9,0,600,teste
+"0,10–0,25",5–9,1,148,teste
+"0,10–0,25",10–19,0,473,teste
+"0,10–0,25",10–19,1,342,teste
+"0,10–0,25",20 ou mais,0,220,teste
+"0,10–0,25",20 ou mais,1,479,teste
+"acima de 0,25",5–9,0,2925,teste
+"acima de 0,25",5–9,1,124,teste
+"acima de 0,25",10–19,0,702,teste
+"acima de 0,25",10–19,1,309,teste
+"acima de 0,25",20 ou mais,0,208,teste
+"acima de 0,25",20 ou mais,1,2569,teste

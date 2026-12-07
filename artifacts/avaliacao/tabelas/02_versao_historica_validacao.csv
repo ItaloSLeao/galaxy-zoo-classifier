@@ -1,0 +1,6 @@
+﻿seed,n_historico,n_final,ids_em_comum,logits_iguais_nos_ids_comuns
+42,512,1024,512,False
+43,512,1024,512,False
+44,512,1024,512,False
+45,512,1024,512,False
+46,512,1024,512,False

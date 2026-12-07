@@ -1,0 +1,22 @@
+﻿contraste,metrica,delta_media
+soft − smooth,f1_macro,0.008496273812922572
+soft − smooth,roc_auc,0.004394573397712542
+soft − smooth,ap,0.006426964116759781
+soft − smooth,recall_pos,0.03107466551575313
+soft − smooth,recall_neg,-0.012771739130434811
+soft − smooth,brier_maioria,-0.00991343349161058
+soft − smooth,mse_fracao_votos,-0.004487599330345935
+soft − hard,f1_macro,0.011035310131296373
+soft − hard,roc_auc,0.006468922549070144
+soft − hard,ap,0.013863641139269477
+soft − hard,recall_pos,0.033534743202416915
+soft − hard,recall_neg,-0.010563858695652174
+soft − hard,brier_maioria,-0.0017469044185294991
+soft − hard,mse_fracao_votos,-0.008013631864184616
+smooth − hard,f1_macro,0.0025390363183737997
+smooth − hard,roc_auc,0.002074349151357602
+smooth − hard,ap,0.007436677022509696
+smooth − hard,recall_pos,0.0024600776866637863
+smooth − hard,recall_neg,0.0022078804347826384
+smooth − hard,brier_maioria,0.00816652907308108
+smooth − hard,mse_fracao_votos,-0.0035260325338386826

@@ -1,0 +1,16 @@
+﻿seed,regime,n,delta_logit_max,delta_logit_medio,concordancia_classe
+42,hard,3,0.0,0.0,1.0
+42,smooth,3,0.0,0.0,1.0
+42,soft,3,0.0,0.0,1.0
+43,hard,3,0.0,0.0,1.0
+43,smooth,3,0.0,0.0,1.0
+43,soft,3,0.0,0.0,1.0
+44,hard,3,0.0,0.0,1.0
+44,smooth,3,0.0,0.0,1.0
+44,soft,3,0.0,0.0,1.0
+45,hard,3,0.0,0.0,1.0
+45,smooth,3,0.0,0.0,1.0
+45,soft,3,0.0,0.0,1.0
+46,hard,3,0.0,0.0,1.0
+46,smooth,3,0.0,0.0,1.0
+46,soft,3,0.0,0.0,1.0
