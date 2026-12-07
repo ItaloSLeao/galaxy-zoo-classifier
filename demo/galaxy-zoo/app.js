@@ -1,6 +1,7 @@
 "use strict";
 
 let study;
+let staticMode = document.documentElement.dataset.demoMode === "static";
 const names = ["soft", "hard", "smooth"];
 const captions = {
   soft: "Soft (votos por imagem)",
@@ -54,6 +55,10 @@ function renderVerdict(logits) {
 }
 
 async function requestPrediction(image, seed, signal) {
+  if (staticMode) {
+    if (!window.galaxyInference) throw new Error("Não foi possível carregar o classificador.");
+    return window.galaxyInference.predict(image, seed, signal);
+  }
   const response = await fetch("/api/predict?seed=" + encodeURIComponent(seed), {
     method: "POST", body: image, signal,
   });
@@ -410,6 +415,22 @@ function route(event) {
   if (active === "resultados") requestAnimationFrame(drawChart);
 }
 
+async function loadStudy() {
+  if (staticMode) {
+    const response = await fetch("data/results.json");
+    if (!response.ok) throw new Error();
+    return response.json();
+  }
+  try {
+    const response = await fetch("/api/results");
+    if (response.ok) return response.json();
+  } catch {}
+  const fallback = await fetch("data/results.json");
+  if (!fallback.ok) throw new Error();
+  staticMode = true;
+  return fallback.json();
+}
+
 async function start() {
   setupHero();
   setupSelects();
@@ -417,9 +438,7 @@ async function start() {
   window.addEventListener("hashchange", route);
   route();
   try {
-    const response = await fetch("/api/results");
-    if (!response.ok) throw new Error();
-    study = await response.json();
+    study = await loadStudy();
     setupDashboard();
     setupExamples();
     document.querySelector(".dashboard").hidden = false;
