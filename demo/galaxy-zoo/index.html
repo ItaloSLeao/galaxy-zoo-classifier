@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Classifique braços espirais com três modelos treinados no Galaxy Zoo 2 e compare os resultados do teste oficial.">
-<title>Galaxy Zoo 2 • Classificador de braços espirais</title>
+<title>Classificador de braços espirais | Galaxy Zoo 2</title>
+<link rel="preload" href="/assets/star-jedi.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -22,40 +23,51 @@
 
 <main id="main">
   <section id="classificar" class="view" aria-labelledby="classify-title">
-    <div class="hero">
-      <div class="hero-image" aria-hidden="true"></div>
+    <div id="cover" class="hero">
+      <div class="hero-scene" aria-hidden="true">
+        <div class="hero-image"></div>
+        <div class="death-star"></div>
+        <div class="fighter fighter-rebel"><span></span></div>
+        <div class="fighter fighter-imperial"><span></span></div>
+      </div>
+      <div class="hero-crawl" aria-hidden="true">
+        <div class="crawl-text">
+          <strong>Galaxy<br>Zoo II</strong>
+          <p>Guiados pelos votos do Galaxy Zoo, três modelos procuram braços espirais na mesma galáxia.</p>
+        </div>
+      </div>
       <div class="shell hero-body">
-        <h1 id="classify-title">Esta galáxia tem<br>braços espirais?</h1>
+        <h1 id="classify-title" tabindex="-1">Esta galáxia tem <span>braços espirais<span class="title-punctuation">?</span></span></h1>
         <p>Compare três versões da mesma rede neural em uma imagem do Galaxy Zoo 2 ou em uma imagem sua.</p>
         <div class="hero-actions">
-          <button type="button" data-upload class="button solid">Escolher imagem</button>
+          <button type="button" data-upload class="button solid"><span class="button-upload" aria-hidden="true"></span>Escolher imagem</button>
           <a href="#resultados" class="button outline">Ver resultados do teste</a>
         </div>
-        <a href="https://science.nasa.gov/asset/hubble/spiral-galaxy-m74/" target="_blank" rel="noopener noreferrer" class="hero-caption">Messier 74 · Hubble · créditos no rodapé</a>
       </div>
     </div>
 
     <div class="shell content">
       <div class="section-lead">
         <h2>Classificador</h2>
-        <p>JPG, PNG ou WebP · até 12 MB · processamento local</p>
+        <p>JPG, PNG ou WebP de até 12 MB. Processamento local.</p>
       </div>
       <div class="workspace">
         <figure class="specimen" id="drop-zone">
           <div class="specimen-head">
-            <span id="photo-label">Imagem selecionada</span>
+            <span id="photo-label">Imagem para classificar</span>
             <span id="dimensions"></span>
           </div>
           <div class="photo-stage">
             <div class="photo-frame">
-              <img id="photo" alt="">
+              <img id="photo" alt="" hidden>
+              <p id="photo-placeholder">Arraste uma imagem para cá</p>
               <span class="frame-corners" aria-hidden="true"></span>
             </div>
             <p id="drag-message">Arraste a imagem para cá</p>
           </div>
           <figcaption class="specimen-foot">
             <span id="photo-id"></span>
-            <button type="button" data-upload class="button small outline">Trocar imagem</button>
+            <button type="button" id="replace-photo" data-upload class="button small outline">Escolher imagem</button>
           </figcaption>
         </figure>
 
@@ -64,21 +76,21 @@
             <h3 id="predict-title">Previsões</h3>
             <label class="seed-select">Semente <select id="infer-seed" aria-label="Semente da inferência"></select></label>
           </div>
-          <p class="predict-label">Escore para presença de braços espirais</p>
+          <div class="predict-meta">
+            <p class="predict-label">Escore para presença de braços espirais</p>
+            <p class="technical">O limiar de classificação é 0,50. O escore vem da saída sigmoide do modelo.</p>
+          </div>
           <div id="model-scores" class="score-list"></div>
-          <div id="vote-reference" class="vote-reference" hidden></div>
-          <p class="technical">O limiar de classificação é 0,50. O escore vem da saída sigmoide do modelo.</p>
+          <div aria-live="polite">
+            <p id="model-verdict" class="model-verdict" hidden>
+              <strong id="verdict-label"></strong>
+              <span id="verdict-agreement"></span>
+            </p>
+          </div>
         </section>
       </div>
       <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden>
-      <p id="status" class="status" role="status" aria-live="polite">Carregando o estudo…</p>
-      <div class="examples-section">
-        <div class="section-lead">
-          <h2>Exemplos do teste</h2>
-          <p>Selecione uma galáxia para ver os votos e as previsões.</p>
-        </div>
-        <div id="examples" class="examples"></div>
-      </div>
+      <p id="status" class="status" role="status"></p>
     </div>
   </section>
 
@@ -86,17 +98,17 @@
     <div class="results-intro">
       <div class="shell results-intro-inner">
         <div>
-          <h1 id="results-title">Resultados no<br>teste oficial</h1>
-          <p><span id="study-count"></span> galáxias foram avaliadas nos três regimes, com cinco sementes por regime.</p>
+          <h1 id="results-title" tabindex="-1">Resultados no <span>teste oficial</span></h1>
+          <p id="study-summary" role="status">Carregando os resultados do teste…</p>
         </div>
-        <div class="effect">
+        <div class="effect" hidden>
           <span class="effect-number" id="effect-number"></span>
           <strong>Ganho médio de F1-macro do <i>soft</i> sobre o <i>smooth</i></strong>
           <p id="effect-ci" hidden></p>
         </div>
       </div>
     </div>
-    <div class="shell content dashboard">
+    <div class="shell content dashboard" hidden>
       <div id="metric-cards" class="metric-cards" aria-label="F1-macro médio no teste"></div>
       <div class="dashboard-grid">
         <section class="dash-panel">
@@ -118,7 +130,7 @@
           </details>
         </section>
         <section class="dash-panel confusion-panel">
-          <div class="dash-head"><div><h2>Matriz de confusão</h2><p>Linhas: referência · Colunas: previsão.</p></div></div>
+          <div class="dash-head"><div><h2>Matriz de confusão</h2><p>As linhas indicam a referência e as colunas indicam a previsão.</p></div></div>
           <div class="confusion-controls">
             <div id="matrix-regimes" class="switch" aria-label="Regime da matriz"></div>
             <label class="seed-select">Semente <select id="matrix-seed" aria-label="Semente da matriz"></select></label>
@@ -127,6 +139,31 @@
           <p id="matrix-summary" class="technical" aria-live="polite"></p>
         </section>
       </div>
+      <section class="examples-section" aria-labelledby="examples-title" hidden>
+        <div class="section-lead">
+          <h2 id="examples-title">Exemplos do teste</h2>
+          <p>Selecione uma galáxia para ver os votos e as previsões.</p>
+        </div>
+        <div id="examples" class="examples" role="group" aria-label="Galáxias do teste"></div>
+        <div id="example-detail" class="example-detail" hidden>
+          <figure class="example-figure">
+            <img id="example-photo" alt="">
+            <figcaption>
+              <h3 id="example-label"></h3>
+              <p id="example-votes"></p>
+            </figcaption>
+          </figure>
+          <section class="example-prediction" aria-labelledby="example-predict-title">
+            <div class="predict-head">
+              <h3 id="example-predict-title">Previsões</h3>
+              <label class="seed-select">Semente <select id="example-seed" aria-label="Semente do exemplo"></select></label>
+            </div>
+            <p class="predict-label">Escore para presença de braços espirais</p>
+            <div id="example-scores" class="score-list"></div>
+            <p id="example-status" class="status" role="status"></p>
+          </section>
+        </div>
+      </section>
       <details class="methods">
         <summary>Como foi feita a comparação</summary>
         <div class="method-grid">
@@ -141,8 +178,17 @@
 
 <footer class="footer">
   <div class="shell footer-inner">
-    <div><strong>Galaxy Zoo 2</strong><p>Imagens de exemplo e votos: <a href="https://huggingface.co/datasets/mwalmsley/gz2" target="_blank" rel="noopener noreferrer">mwalmsley/gz2</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p></div>
-    <p class="credit">Imagem de capa: <a href="https://science.nasa.gov/asset/hubble/spiral-galaxy-m74/" target="_blank" rel="noopener noreferrer">NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration; Acknowledgment: R. Chandar (University of Toledo) and J. Miller (University of Michigan)</a>. Recorte e ajuste de cor.</p>
+    <div class="footer-group">
+      <h2>Galaxy Zoo 2</h2>
+      <p>Imagens e votos de <a href="https://huggingface.co/datasets/mwalmsley/gz2" target="_blank" rel="noopener noreferrer">mwalmsley/gz2</a> sob a licença <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p>
+    </div>
+    <div class="footer-group">
+      <h2>Imagem de capa</h2>
+      <p><a href="https://esahubble.org/images/heic0602a/" target="_blank" rel="noopener noreferrer">Messier 101</a> por European Space Agency &amp; NASA sob a licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+      <p class="footer-credits">Dados do Hubble de K.D. Kuntz, F. Bresolin, J. Trauger, J. Mould e Y.-H. Chu. Processamento de Davide De Martin (ESA/Hubble).</p>
+      <p class="footer-credits">Imagens terrestres de Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum e George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF.</p>
+      <button type="button" id="motion-toggle" class="button small outline footer-motion" aria-controls="cover" hidden>Pausar animações da capa</button>
+    </div>
   </div>
 </footer>
 <script src="/app.js" defer></script>
