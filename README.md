@@ -9,9 +9,9 @@ Se oito pessoas enxergam braços espirais em uma galáxia e duas discordam, que 
 Construí uma pequena rede convolucional em PyTorch e uma demo para colocar as previsões ao lado dos votos. No teste com **10.522 galáxias**, treinar com a fração de votos de cada imagem deu o melhor F1-macro nas cinco sementes.
 
 <p>
-  <a href="#demo"><img src="https://img.shields.io/badge/Ver_a_demo-164752?style=for-the-badge&amp;logo=javascript&amp;logoColor=white" alt="Ver a demo"></a>
-  <a href="#resultados"><img src="https://img.shields.io/badge/Resultados-374363?style=for-the-badge" alt="Resultados do teste"></a>
-  <a href="#execução-local"><img src="https://img.shields.io/badge/Executar_localmente-25483F?style=for-the-badge&amp;logo=python&amp;logoColor=white" alt="Executar localmente"></a>
+  <a href="#demo"><img src="./imgs/readme/ver-demo.svg" alt="Ver a demo"></a>
+  <a href="#resultados"><img src="./imgs/readme/resultados.svg" alt="Resultados do teste"></a>
+  <a href="#execução-local"><img src="./imgs/readme/executar-localmente.svg" alt="Executar localmente"></a>
 </p>
 
 ## Demo
