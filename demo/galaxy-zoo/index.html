@@ -26,6 +26,7 @@
     </a>
     <nav aria-label="Navegação principal">
       <a href="#classificar" data-nav="classificar">Classificar</a>
+      <a href="#metodo" data-nav="metodo">O método</a>
       <a href="#resultados" data-nav="resultados">Resultados do teste</a>
     </nav>
     <span class="top-note">Estudo de visão computacional</span>
@@ -56,6 +57,7 @@
         <p>Compare três versões da mesma rede neural em uma imagem do Galaxy Zoo 2 ou em uma imagem sua.</p>
         <div class="hero-actions">
           <button type="button" data-upload class="button upload-button"><span class="button-upload" aria-hidden="true"></span>Escolher imagem</button>
+          <a href="#metodo" class="button outline">Explorar o método</a>
           <a href="#resultados" class="button outline">Ver resultados do teste</a>
         </div>
       </div>
@@ -153,6 +155,152 @@
           <p>Os 15 modelos foram treinados apenas com galáxias centradas do Galaxy Zoo 2. Imagens fora desse domínio também produzem um escore, sem garantia de calibração.</p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section id="metodo" class="view" aria-labelledby="method-title" hidden>
+    <div class="results-intro method-intro">
+      <div class="shell results-intro-inner">
+        <div>
+          <h1 id="method-title" tabindex="-1">Como o modelo <span>aprende a ver</span></h1>
+          <p>Se oito voluntários enxergam braços espirais e dois discordam, que alvo a rede deve aprender? O experimento fixa arquitetura, dados e ordem de lotes para isolar apenas o efeito do rótulo.</p>
+        </div>
+        <div class="effect method-highlight">
+          <span class="effect-number">5.601<span> params</span></span>
+          <strong>Uma <i>SpiralCNN</i> enxuta treinada em 3 regimes × 5 sementes</strong>
+          <p>15 modelos pareados avaliados sob o mesmo protocolo reprodutível.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="shell content method-content">
+      <section class="study-block" aria-labelledby="problem-title">
+        <div class="section-lead">
+          <h2 id="problem-title">Uma galáxia entra, um escore sai</h2>
+          <p>Formulação do problema e comparação dos três regimes de supervisão.</p>
+        </div>
+        <div class="guide-cards">
+          <article class="guide-card" style="--card-accent:var(--hologram)">
+            <span class="card-tag">Entrada</span>
+            <h3>Imagem RGB 128 × 128</h3>
+            <p>Recortes do Galaxy Zoo 2 reamostrados com filtro bilinear para 128 × 128 pixels e escalados de 0 a 1.</p>
+          </article>
+          <article class="guide-card" style="--card-accent:var(--mint)">
+            <span class="card-tag">Saída</span>
+            <h3>Logit e escore sigmoide</h3>
+            <p>Classificação binária da pergunta sobre braços espirais com limiar fixo em <strong>0,50</strong> (logit ≥ 0).</p>
+          </article>
+          <article class="guide-card" style="--card-accent:var(--starlight)">
+            <span class="card-tag">Métrica</span>
+            <h3>F1-macro e calibração</h3>
+            <p>O <strong>F1-macro</strong> dá o mesmo peso às duas classes; Brier, ECE e MSE medem o alinhamento aos votos.</p>
+          </article>
+        </div>
+
+        <div class="regime-cards">
+          <article class="regime-card" style="--reg-color:var(--hard)">
+            <div class="regime-head"><span class="regime-dot"></span><h3>hard</h3><span class="regime-pill">Alvo 0 ou 1</span></div>
+            <p>Usa apenas a classe majoritária dos voluntários. Uma votação apertada (6 de 10) e uma unânime (10 de 10) viram exatamente <strong>1,000</strong>.</p>
+          </article>
+          <article class="regime-card" style="--reg-color:var(--smooth)">
+            <div class="regime-head"><span class="regime-dot"></span><h3>smooth</h3><span class="regime-pill">α = 0,368 uniforme</span></div>
+            <p>Aproxima a classe majoritária de 0,50 na mesma intensidade média do <em>soft</em>: todo positivo vira <strong>0,816</strong> e todo negativo vira <strong>0,184</strong>.</p>
+          </article>
+          <article class="regime-card" style="--reg-color:var(--mint)">
+            <div class="regime-head"><span class="regime-dot"></span><h3>soft</h3><span class="regime-pill">Votos por imagem</span></div>
+            <p>Entrega à perda a fração real de votos favoráveis de cada galáxia. Preserva quais exemplos têm consenso forte e quais carregam ambiguidade.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="study-block" aria-labelledby="dataset-title">
+        <div class="section-lead">
+          <h2 id="dataset-title">Dataset e protocolo de partição</h2>
+          <p>Subconjunto estratificado do Galaxy Zoo 2 (revisão 7d1040d) com teste oficial isolado.</p>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-box"><strong id="kpi-total">15.642</strong><span>galáxias elegíveis no estudo</span></div>
+          <div class="kpi-box"><strong id="kpi-train">4.096</strong><span>treino · partição estratificada</span></div>
+          <div class="kpi-box"><strong id="kpi-val">1.024</strong><span>validação · diagnóstico e limiar</span></div>
+          <div class="kpi-box accent"><strong id="kpi-test">10.522</strong><span>teste oficial · avaliado ao final</span></div>
+        </div>
+
+        <div class="split-visual" aria-label="Proporção das partições do experimento">
+          <div class="split-seg split-train" style="--seg:26.2"><strong>Treino · 26,2%</strong><span>4.096 imagens</span></div>
+          <div class="split-seg split-val" style="--seg:6.5"><strong>Val · 6,5%</strong><span>1.024</span></div>
+          <div class="split-seg split-test" style="--seg:67.3"><strong>Teste oficial · 67,3%</strong><span>10.522 imagens (5.888 sem braços · 4.634 com braços)</span></div>
+        </div>
+
+        <div class="method-two-col">
+          <div class="dash-panel">
+            <div class="dash-head"><div><h2>Controles experimentais</h2><p>Garantias verificadas automaticamente pelos scripts do repositório.</p></div></div>
+            <ul class="check-list">
+              <li><strong>Critério de elegibilidade:</strong> mínimo de 5 votos na pergunta sobre braços espirais e maioria estrita (sem empates em 0,50).</li>
+              <li><strong>Zero vazamento:</strong> interseção nula de <code>id_str</code> entre treino, validação e o split oficial de teste.</li>
+              <li><strong>Inicialização e lotes pareados:</strong> em cada semente (42–46), os três regimes partem dos mesmos pesos iniciais e recebem os mesmos lotes.</li>
+              <li><strong>Suavização calibrada no treino:</strong> a intensidade <code>α ≈ 0,368</code> do regime <em>smooth</em> usa exclusivamente os votos do treino.</li>
+            </ul>
+            <p id="cohorts-meta" class="technical"></p>
+          </div>
+          <div class="dash-panel">
+            <div class="dash-head"><div><h2>Perfil das votações no teste</h2><p>Distribuição das 10.522 galáxias por consenso e volume de votos.</p></div></div>
+            <div id="voting-profile" class="voting-profile"></div>
+            <div class="voting-legend">
+              <span class="legend-key" style="--reg-color:var(--mint)">Com braços espirais</span>
+              <span class="legend-key" style="--reg-color:var(--hard)">Sem braços espirais</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="study-block" aria-labelledby="arch-title">
+        <div class="section-lead">
+          <h2 id="arch-title">Arquitetura da SpiralCNN</h2>
+          <p>Rede convolucional compacta de 5.601 parâmetros projetada para comparação controlada.</p>
+        </div>
+        <ol class="arch-flow" aria-label="Camadas da SpiralCNN">
+          <li class="arch-node">
+            <span class="arch-step">Entrada</span>
+            <strong>RGB 128×128</strong>
+            <span class="arch-shape">3 × 128 × 128</span>
+            <small>bilinear · [0, 1]</small>
+          </li>
+          <li class="arch-node">
+            <span class="arch-step">Bloco 1</span>
+            <strong>Conv2d + ReLU</strong>
+            <span class="arch-shape">16 × 128 × 128</span>
+            <small>kernel 3×3 · 448 params</small>
+          </li>
+          <li class="arch-node">
+            <span class="arch-step">Redução</span>
+            <strong>MaxPool2d</strong>
+            <span class="arch-shape">16 × 64 × 64</span>
+            <small>janela 2×2 · 0 params</small>
+          </li>
+          <li class="arch-node highlight">
+            <span class="arch-step">Bloco 2 · CAM</span>
+            <strong>Conv2d + ReLU</strong>
+            <span class="arch-shape">32 × 64 × 64</span>
+            <small>kernel 3×3 · 4.640 params</small>
+          </li>
+          <li class="arch-node">
+            <span class="arch-step">Agregação</span>
+            <strong>AdaptiveAvgPool</strong>
+            <span class="arch-shape">32 × 4 × 4 (512)</span>
+            <small>grade 4×4 · 0 params</small>
+          </li>
+          <li class="arch-node accent">
+            <span class="arch-step">Decisão</span>
+            <strong>Linear → Sigmoide</strong>
+            <span class="arch-shape">1 logit</span>
+            <small>512 + viés · 513 params</small>
+          </li>
+        </ol>
+        <div class="callout-box">
+          <h3>Como o mapa “Regiões analisadas” é calculado</h3>
+          <p>A camada linear multiplica cada um dos 32 canais em uma grade espacial 4 × 4 produzida pelo <code>AdaptiveAvgPool2d</code>. Ao interpolar esses pesos espaciais de volta para os mapas <strong>64 × 64</strong> do Bloco 2 e combiná-los com as ativações da imagem no sentido da classe prevista, obtemos um mapa CAM diretamente derivado dos pesos reais da rede — sem treinar camadas extras nem alterar as previsões.</p>
+        </div>
+      </section>
     </div>
   </section>
 

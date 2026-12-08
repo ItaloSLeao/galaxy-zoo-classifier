@@ -562,15 +562,61 @@ function setupHero() {
   updateMotion();
 }
 
+function setupMethodView() {
+  const analysis = study?.analysis;
+  if (!analysis) return;
+  const {cohorts, voting} = analysis;
+  if (cohorts?.teste && cohorts?.validacao) {
+    const total = cohorts.treino.n + cohorts.validacao.n + cohorts.teste.n;
+    $("kpi-total").textContent = number.format(total);
+    $("kpi-train").textContent = number.format(cohorts.treino.n);
+    $("kpi-val").textContent = number.format(cohorts.validacao.n);
+    $("kpi-test").textContent = number.format(cohorts.teste.n);
+    $("cohorts-meta").textContent =
+      `No teste oficial, a mediana é de ${cohorts.teste.medianVotes} votos por galáxia (IIQ ${cohorts.teste.q1Votes}–${cohorts.teste.q3Votes}); na validação, ${cohorts.validacao.medianVotes} votos (IIQ ${cohorts.validacao.q1Votes}–${cohorts.validacao.q3Votes}).`;
+  }
+  if (voting) {
+    const groups = [
+      {title: "Por margem de consenso (|fração − 0,50|)", rows: voting.margem},
+      {title: "Por volume de votos por galáxia", rows: voting.faixa_votos},
+    ];
+    const maxTotal = Math.max(...groups.flatMap(g => g.rows.map(r => r.total)), 1);
+    $("voting-profile").innerHTML = groups.map(group => `
+      <div>
+        <p class="vote-group-title">${group.title}</p>
+        <div class="vote-rows">
+          ${group.rows.map(row => {
+            const widthPct = (row.total / maxTotal) * 100;
+            const posPct = (row.pos / row.total) * 100;
+            const negPct = 100 - posPct;
+            return `
+              <div class="vote-row">
+                <span class="vote-row-label">${row.label}</span>
+                <div class="vote-bar" title="${number.format(row.pos)} com braços · ${number.format(row.neg)} sem braços">
+                  <span class="vote-bar-pos" style="width:${(widthPct * posPct / 100).toFixed(1)}%"></span>
+                  <span class="vote-bar-neg" style="width:${(widthPct * negPct / 100).toFixed(1)}%"></span>
+                </div>
+                <span class="vote-row-count">${number.format(row.total)}</span>
+              </div>`;
+          }).join("")}
+        </div>
+      </div>`).join("");
+  }
+}
+
 function route(event) {
-  const active = location.hash === "#resultados" ? "resultados" : "classificar";
-  for (const page of ["classificar", "resultados"]) $(page).hidden = page !== active;
+  const hash = location.hash;
+  const active = hash === "#resultados" ? "resultados" : hash === "#metodo" ? "metodo" : "classificar";
+  for (const page of ["classificar", "metodo", "resultados"]) $(page).hidden = page !== active;
   for (const link of document.querySelectorAll("[data-nav]")) {
     if (link.dataset.nav === active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   window.scrollTo({top: 0, behavior: "instant"});
-  if (event) $(active === "resultados" ? "results-title" : "classify-title").focus({preventScroll: true});
+  if (event) {
+    const titleId = active === "resultados" ? "results-title" : active === "metodo" ? "method-title" : "classify-title";
+    $(titleId).focus({preventScroll: true});
+  }
   if (active === "resultados") requestAnimationFrame(drawChart);
 }
 
@@ -599,6 +645,7 @@ async function start() {
   try {
     study = await loadStudy();
     setupQuickSamples();
+    setupMethodView();
     setupDashboard();
     setupExamples();
     document.querySelector(".dashboard").hidden = false;
