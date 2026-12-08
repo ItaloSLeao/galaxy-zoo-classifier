@@ -130,6 +130,29 @@
       </div>
       <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden>
       <p id="status" class="status" role="status"></p>
+
+      <div id="quick-samples" class="quick-samples" hidden>
+        <span class="quick-samples-label">Ou teste com uma galáxia do estudo</span>
+        <div id="quick-samples-list" class="quick-samples-list" role="group" aria-label="Galáxias de exemplo para testar no classificador"></div>
+      </div>
+
+      <div class="guide-cards" aria-label="Orientações sobre o classificador">
+        <article class="guide-card" style="--card-accent:var(--hologram)">
+          <span class="card-tag">Entrada</span>
+          <h3>O que a rede recebe</h3>
+          <p>Qualquer foto enviada é redimensionada para <strong>128 × 128 RGB</strong> (reamostragem bilinear) na escala [0, 1], replicando o pré-processamento do treino diretamente no navegador.</p>
+        </article>
+        <article class="guide-card" style="--card-accent:var(--mint)">
+          <span class="card-tag">Explicabilidade</span>
+          <h3>Como ler escores e regiões</h3>
+          <p>O limiar oficial é <strong>0,50</strong> (logit ≥ 0). Ao ativar <em>Regiões analisadas</em>, o mapa CAM 64 × 64 destaca onde a segunda convolução mais pesou para a decisão do regime selecionado.</p>
+        </article>
+        <article class="guide-card" style="--card-accent:var(--starlight)">
+          <span class="card-tag">Domínio</span>
+          <h3>Por que pode errar fora do GZ2</h3>
+          <p>Os 15 modelos foram treinados apenas com galáxias centradas do Galaxy Zoo 2. Imagens fora desse domínio também produzem um escore, sem garantia de calibração.</p>
+        </article>
+      </div>
     </div>
   </section>
 

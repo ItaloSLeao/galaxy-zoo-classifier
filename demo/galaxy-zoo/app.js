@@ -300,6 +300,44 @@ async function predictExample() {
   }
 }
 
+async function loadQuickSample(sample) {
+  status("status", "Carregando galáxia do estudo…");
+  try {
+    const response = await fetch(sample.image);
+    if (!response.ok) throw new Error("Não foi possível carregar a galáxia de exemplo.");
+    const blob = await response.blob();
+    const file = new File([blob], sample.id, {type: blob.type || "image/jpeg"});
+    await showImage(file);
+    $("photo-label").textContent = sample.label;
+  } catch (error) {
+    status("status", error.message, true);
+  }
+}
+
+function setupQuickSamples() {
+  const container = $("quick-samples");
+  const list = $("quick-samples-list");
+  if (!study?.samples?.length) {
+    container.hidden = true;
+    return;
+  }
+  const chips = study.samples.map(sample => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "quick-chip";
+    const img = document.createElement("img");
+    img.src = sample.image;
+    img.alt = "";
+    const text = document.createElement("span");
+    text.textContent = sample.label;
+    button.append(img, text);
+    button.addEventListener("click", () => loadQuickSample(sample));
+    return button;
+  });
+  list.replaceChildren(...chips);
+  container.hidden = false;
+}
+
 function setupExamples() {
   for (const sample of study.samples) {
     const button = document.createElement("button");
@@ -560,6 +598,7 @@ async function start() {
   route();
   try {
     study = await loadStudy();
+    setupQuickSamples();
     setupDashboard();
     setupExamples();
     document.querySelector(".dashboard").hidden = false;
