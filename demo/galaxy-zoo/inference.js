@@ -197,7 +197,86 @@
     return output;
   }
 
-  function runSpiralCNN(tensor, weights, modelOffset) {
+  function smoothMap3x3(src, size) {
+    const tmp = new Float32Array(size * size);
+    const dst = new Float32Array(size * size);
+    for (let y = 0; y < size; y++) {
+      const row = y * size;
+      for (let x = 0; x < size; x++) {
+        const l = x > 0 ? src[row + x - 1] : src[row + x];
+        const c = src[row + x];
+        const r = x + 1 < size ? src[row + x + 1] : src[row + x];
+        tmp[row + x] = (l + c * 2 + r) * 0.25;
+      }
+    }
+    for (let y = 0; y < size; y++) {
+      const top = (y > 0 ? y - 1 : y) * size;
+      const mid = y * size;
+      const bot = (y + 1 < size ? y + 1 : y) * size;
+      for (let x = 0; x < size; x++) {
+        dst[mid + x] = (tmp[top + x] + tmp[mid + x] * 2 + tmp[bot + x]) * 0.25;
+      }
+    }
+    return dst;
+  }
+
+  function computeAttentionMap(h2, weights, fcw, logit) {
+    const size = 64;
+    const plane = size * size;
+    const raw = new Float32Array(plane);
+    const sign = logit >= 0 ? 1 : -1;
+
+    for (let y = 0; y < size; y++) {
+      const fy = Math.max(0, Math.min(3, (y + 0.5) / 16 - 0.5));
+      const y0 = Math.floor(fy);
+      const y1 = Math.min(3, y0 + 1);
+      const wy = fy - y0;
+      const wy0 = 1 - wy;
+
+      for (let x = 0; x < size; x++) {
+        const fx = Math.max(0, Math.min(3, (x + 0.5) / 16 - 0.5));
+        const x0 = Math.floor(fx);
+        const x1 = Math.min(3, x0 + 1);
+        const wx = fx - x0;
+        const w00 = wy0 * (1 - wx);
+        const w01 = wy0 * wx;
+        const w10 = wy * (1 - wx);
+        const w11 = wy * wx;
+        const i00 = y0 * 4 + x0;
+        const i01 = y0 * 4 + x1;
+        const i10 = y1 * 4 + x0;
+        const i11 = y1 * 4 + x1;
+        const pos = y * size + x;
+
+        let sum = 0;
+        for (let c = 0; c < 32; c++) {
+          const act = h2[c * plane + pos];
+          if (act === 0) continue;
+          const wb = fcw + c * 16;
+          const w = weights[wb + i00] * w00 + weights[wb + i01] * w01
+            + weights[wb + i10] * w10 + weights[wb + i11] * w11;
+          sum += act * w;
+        }
+        const signed = sum * sign;
+        raw[pos] = signed > 0 ? signed : 0;
+      }
+    }
+
+    const blurred = smoothMap3x3(raw, size);
+    const sorted = Float32Array.from(blurred).sort();
+    const scale = sorted[Math.floor((plane - 1) * 0.995)] || sorted[plane - 1];
+    const map = new Uint8Array(plane);
+    if (scale > 1e-7) {
+      const inv = 255 / scale;
+      for (let i = 0; i < plane; i++) {
+        const v = Math.round(blurred[i] * inv);
+        map[i] = v > 255 ? 255 : v;
+      }
+    }
+    return map;
+  }
+
+  function runSpiralCNNWithMap(tensor, weights, modelOffset) {
     const c1w = modelOffset;
     const c1b = c1w + 432;
     const c2w = c1b + 16;
@@ -229,7 +308,11 @@
       }
     }
 
-    return logit;
+    return {logit, map: computeAttentionMap(h2, weights, fcw, logit)};
+  }
+
+  function runSpiralCNN(tensor, weights, modelOffset) {
+    return runSpiralCNNWithMap(tensor, weights, modelOffset).logit;
   }
 
   async function loadWeights() {
@@ -308,7 +391,7 @@
     }
   }
 
-  async function predict(blob, seed, signal) {
+  async function predictDetailed(blob, seed, signal) {
     checkAborted(signal);
     const seedIndex = SEEDS.indexOf(Number(seed));
     if (seedIndex < 0) throw new Error("Selecione uma semente entre 42 e 46.");
@@ -321,15 +404,22 @@
 
     const tensor = resizeBilinear(imageData.data, imageData.width, imageData.height);
     const logits = [];
+    const maps = [];
     for (let regime = 0; regime < REGIMES; regime++) {
       checkAborted(signal);
       const offset = (seedIndex * REGIMES + regime) * MODEL_FLOATS;
-      logits.push(runSpiralCNN(tensor, weights, offset));
+      const result = runSpiralCNNWithMap(tensor, weights, offset);
+      logits.push(result.logit);
+      maps.push(result.map);
     }
-    return logits;
+    return {logits, maps, mapSize: 64};
   }
 
-  const api = {predict, resizeBilinear, runSpiralCNN, MODEL_FLOATS};
+  async function predict(blob, seed, signal) {
+    return (await predictDetailed(blob, seed, signal)).logits;
+  }
+
+  const api = {predict, predictDetailed, resizeBilinear, runSpiralCNN, runSpiralCNNWithMap, MODEL_FLOATS};
   if (typeof window !== "undefined") window.galaxyInference = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

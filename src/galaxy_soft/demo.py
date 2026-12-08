@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import io
 import json
 import mimetypes
@@ -13,6 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 from zipfile import BadZipFile, ZipFile
 
 import torch
+import torch.nn.functional as F
 from PIL import Image, UnidentifiedImageError
 
 from galaxy_soft.model import SpiralCNN
@@ -44,6 +46,29 @@ def load_models(checkpoints_dir: Path) -> dict[int, dict[str, SpiralCNN]]:
                 models[seed][regime] = model.eval()
 
     return models
+
+
+def predict_with_map(model: SpiralCNN, pixels: torch.Tensor) -> tuple[float, str]:
+    conv_maps = model.features[:5](pixels)
+    pooled = model.features[5](conv_maps).flatten(start_dim=1)
+    logit = model.classifier(pooled).squeeze(-1).item()
+
+    weights = model.classifier.weight.view(1, 32, 4, 4)
+    spatial_weights = F.interpolate(weights, size=(64, 64), mode="bilinear", align_corners=False)
+    sign = 1.0 if logit >= 0 else -1.0
+    cam = torch.relu((conv_maps * spatial_weights).sum(dim=1, keepdim=True) * sign)
+
+    kernel = torch.tensor([[1.0, 2.0, 1.0], [2.0, 4.0, 2.0], [1.0, 2.0, 1.0]], dtype=cam.dtype) / 16.0
+    cam = F.conv2d(F.pad(cam, (1, 1, 1, 1), mode="replicate"), kernel.view(1, 1, 3, 3)).squeeze()
+
+    flat = cam.flatten()
+    scale = torch.quantile(flat, 0.995).item() or flat.max().item()
+    if scale > 1e-7:
+        quantized = (cam * (255.0 / scale)).round().clamp(0, 255).to(torch.uint8)
+    else:
+        quantized = torch.zeros((64, 64), dtype=torch.uint8)
+    encoded = base64.b64encode(bytes(quantized.numpy().tobytes())).decode("ascii")
+    return logit, encoded
 
 
 def image_tensor(payload: bytes) -> torch.Tensor:
@@ -123,8 +148,10 @@ def handler_for(web_root: Path, models: dict, study: dict) -> type[BaseHTTPReque
                 return
 
             with torch.inference_mode():
-                logits = [models[seed][regime](pixels).item() for regime in REGIMES]
-            self.json_reply(HTTPStatus.OK, {"logits": logits})
+                predictions = [predict_with_map(models[seed][regime], pixels) for regime in REGIMES]
+            logits = [logit for logit, _ in predictions]
+            maps = [attention for _, attention in predictions]
+            self.json_reply(HTTPStatus.OK, {"logits": logits, "maps": maps, "mapSize": 64})
 
     return Handler
 
