@@ -392,6 +392,7 @@ let lossHoverIndex = null;
 let calRef = "fracao";
 let calHoverBin = null;
 let strataKind = "margem";
+let threshHoverIndex = null;
 
 function drawConfusion() {
   const seed = $("matrix-seed").value;
@@ -479,6 +480,81 @@ function drawChart() {
       ctx.arc(xAt(i), yAt(value), hoverIndex === i ? 4.7 : 3.4, 0, Math.PI * 2);
       ctx.fill();
     });
+  });
+}
+
+function drawThresholdChart() {
+  const th = study?.analysis?.thresholds;
+  if (!th || $("resultados").hidden) return;
+  const canvas = $("thresh-chart");
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+
+  const vals = th.values;
+  const all = names.flatMap(name => th.f1[name]);
+  const min = Math.floor(Math.min(...all) / 0.05) * 0.05;
+  const max = Math.ceil(Math.max(...all) / 0.05) * 0.05;
+  const left = 47, right = width - 16, top = 18, bottom = height - 30;
+  const xAt = i => left + i * (right - left) / (vals.length - 1);
+  const yAt = value => bottom - ((value - min) / (max - min || 1)) * (bottom - top);
+
+  ctx.font = "12px Geist, system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "right";
+  ctx.lineWidth = 1;
+  for (let value = min; value <= max + 1e-9; value += 0.05) {
+    const y = yAt(value);
+    ctx.strokeStyle = "#263235";
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+    ctx.fillStyle = "#abb6b1";
+    ctx.fillText(value.toFixed(2).replace(".", ","), left - 8, y);
+  }
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#abb6b1";
+  vals.forEach((v, i) => {
+    if (Math.round(v * 100) % 10 === 0) ctx.fillText(v.toFixed(2).replace(".", ","), xAt(i), bottom + 18);
+  });
+
+  const officialIdx = vals.findIndex(v => Math.abs(v - 0.5) < 1e-6);
+  if (officialIdx >= 0) {
+    ctx.strokeStyle = "#8ff4ff88";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xAt(officialIdx), top);
+    ctx.lineTo(xAt(officialIdx), bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if (threshHoverIndex !== null) {
+    ctx.strokeStyle = "#60716b";
+    ctx.beginPath();
+    ctx.moveTo(xAt(threshHoverIndex), top);
+    ctx.lineTo(xAt(threshHoverIndex), bottom);
+    ctx.stroke();
+  }
+  names.forEach((name, n) => {
+    ctx.strokeStyle = colors[name];
+    ctx.lineWidth = 2;
+    ctx.setLineDash(n === 1 ? [5, 4] : n === 2 ? [2, 4] : []);
+    ctx.beginPath();
+    th.f1[name].forEach((value, i) => i ? ctx.lineTo(xAt(i), yAt(value)) : ctx.moveTo(xAt(i), yAt(value)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (threshHoverIndex !== null) {
+      ctx.fillStyle = colors[name];
+      ctx.beginPath();
+      ctx.arc(xAt(threshHoverIndex), yAt(th.f1[name][threshHoverIndex]), 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
   });
 }
 
@@ -684,6 +760,28 @@ function setupAnalysisPanels() {
       });
     }
     renderStrata();
+  }
+
+  if (analysis.thresholds) {
+    $("thresh-legend").innerHTML = names.map(name => `<span class="legend-key" style="--reg-color:${colors[name]}">${name}</span>`).join("");
+    $("thresh-chart").addEventListener("pointermove", event => {
+      const width = $("thresh-chart").clientWidth;
+      const x = event.clientX - $("thresh-chart").getBoundingClientRect().left;
+      const last = analysis.thresholds.values.length - 1;
+      const idx = Math.max(0, Math.min(last, Math.round((x - 47) * last / (width - 63))));
+      if (threshHoverIndex === idx) return;
+      threshHoverIndex = idx;
+      const tVal = analysis.thresholds.values[idx].toFixed(2).replace(".", ",");
+      const parts = names.map(name => `${name} ${fixed.format(analysis.thresholds.f1[name][idx])}`);
+      $("thresh-value").textContent = `Limiar ${tVal}: ${parts.join(", ")}`;
+      drawThresholdChart();
+    });
+    $("thresh-chart").addEventListener("pointerleave", () => {
+      threshHoverIndex = null;
+      $("thresh-value").textContent = "";
+      drawThresholdChart();
+    });
+    new ResizeObserver(drawThresholdChart).observe($("thresh-chart-wrap"));
   }
 
   section.hidden = false;
@@ -984,6 +1082,7 @@ function route(event) {
     requestAnimationFrame(() => {
       drawChart();
       drawCalibrationChart();
+      drawThresholdChart();
     });
   }
   if (active === "metodo") requestAnimationFrame(drawLossChart);
@@ -1021,6 +1120,7 @@ async function start() {
     document.querySelector(".dashboard").hidden = false;
     drawChart();
     drawCalibrationChart();
+    drawThresholdChart();
   } catch (error) {
     status("study-summary", "Não foi possível carregar os resultados. Abra o endereço exibido pelo comando da demo.", true);
   }
