@@ -13,6 +13,49 @@
 <div id="space-viewport" class="space-viewport" aria-hidden="true">
   <div class="space-field"></div>
   <div class="space-window"></div>
+  <div class="falcon">
+    <svg class="falcon-ship" viewBox="0 0 210 120" fill="none">
+      <defs>
+        <linearGradient id="falcon-wake" x1="0" y1="60" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#6dd8ff" stop-opacity="0"/>
+          <stop offset="62%" stop-color="#7ce3ff" stop-opacity=".28"/>
+          <stop offset="100%" stop-color="#e3faff" stop-opacity=".82"/>
+        </linearGradient>
+        <linearGradient id="falcon-hull" x1="50" y1="16" x2="178" y2="104" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#b4bec9"/>
+          <stop offset="52%" stop-color="#798492"/>
+          <stop offset="100%" stop-color="#3d4654"/>
+        </linearGradient>
+      </defs>
+      <path class="falcon-trail" d="M2 34 C24 37 40 35 53 31 C45 50 45 70 53 89 C40 85 24 83 2 86 Z" fill="url(#falcon-wake)"/>
+      <!-- lateral docking rings -->
+      <rect x="85" y="10" width="15" height="9" rx="2" fill="#5e6876" stroke="#222a35" stroke-width="1.2"/>
+      <rect x="85" y="101" width="15" height="9" rx="2" fill="#4c5664" stroke="#222a35" stroke-width="1.2"/>
+      <!-- starboard cockpit corridor and canopy -->
+      <path d="M114 84 L152 94 L161 98 L161 107 L150 109 L106 96 Z" fill="#6b7684" stroke="#1e2630" stroke-width="1.3"/>
+      <ellipse cx="161" cy="102.5" rx="6" ry="5" fill="#8290a0" stroke="#1e2630" stroke-width="1.2"/>
+      <path d="M162 99.2 L166 101.2 M162 102.5 L166.5 102.5 M162 105.8 L166 103.8" stroke="#18222e" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- saucer hull and twin forward mandibles -->
+      <path d="M92 15 C66 15 47 35 47 60 C47 85 66 105 92 105 C106 105 118 99 127 91 L184 78 L187 72 L185 66 L133 65 L133 55 L185 54 L187 48 L184 42 L127 29 C118 21 106 15 92 15 Z" fill="url(#falcon-hull)" stroke="#1b222c" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- hull armor panel lines and weathering accents -->
+      <path d="M92 16 V104 M51 45 H129 M51 75 H129 M126 30 L132 54 M126 90 L132 66 M148 35 L148 53 M148 67 L148 85" stroke="#252e3a" stroke-width="1" opacity=".7"/>
+      <path d="M158 41 L176 45 L176 50 L158 48 Z M158 72 L176 70 L176 75 L158 79 Z" fill="#6b4540" opacity=".62"/>
+      <!-- six rear circular reactor vents -->
+      <g fill="#1c2430" stroke="#4d5764" stroke-width=".8">
+        <circle cx="62" cy="41" r="3.4"/><circle cx="71" cy="36" r="3.4"/><circle cx="80" cy="33" r="3.4"/>
+        <circle cx="62" cy="79" r="3.4"/><circle cx="71" cy="84" r="3.4"/><circle cx="80" cy="87" r="3.4"/>
+      </g>
+      <!-- central quad-laser turret well -->
+      <circle cx="94" cy="60" r="10.5" fill="#535d6b" stroke="#1e2630" stroke-width="1.2"/>
+      <circle cx="94" cy="60" r="4.8" fill="#232c38" stroke="#9aa6b5" stroke-width=".9"/>
+      <!-- port sensor dish -->
+      <ellipse cx="115" cy="35" rx="7" ry="4.6" transform="rotate(-18 115 35)" fill="#c2ccd6" stroke="#232b36" stroke-width="1.1"/>
+      <circle cx="116" cy="34.5" r="1.4" fill="#232b36"/>
+      <!-- curved sublight ion engine strip -->
+      <path class="falcon-engine" d="M51.5 33 C45.5 49 45.5 71 51.5 87" stroke="#dff9ff" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M51.5 33 C45.5 49 45.5 71 51.5 87" stroke="#68d6ff" stroke-width="8" stroke-linecap="round" opacity=".38"/>
+    </svg>
+  </div>
 </div>
 <svg aria-hidden="true" hidden>
   <symbol id="spiral-galaxy" viewBox="0 0 48 48">
