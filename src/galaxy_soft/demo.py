@@ -94,12 +94,21 @@ def handler_for(web_root: Path, models: dict, study: dict) -> type[BaseHTTPReque
             allowed["/assets/" + path.name] = path
 
     class Handler(BaseHTTPRequestHandler):
-        def reply(self, code: int, payload: bytes, content_type: str) -> None:
+        def reply(
+            self,
+            code: int,
+            payload: bytes,
+            content_type: str,
+            extra_headers: dict[str, str] | None = None,
+        ) -> None:
             try:
                 self.send_response(code)
                 self.send_header("Content-Type", content_type)
                 self.send_header("Content-Length", str(len(payload)))
                 self.send_header("X-Content-Type-Options", "nosniff")
+                if extra_headers:
+                    for name, value in extra_headers.items():
+                        self.send_header(name, value)
                 self.end_headers()
                 self.wfile.write(payload)
             except (BrokenPipeError, ConnectionResetError):
@@ -121,7 +130,44 @@ def handler_for(web_root: Path, models: dict, study: dict) -> type[BaseHTTPReque
                 return
 
             mime, _ = mimetypes.guess_type(path.name)
-            self.reply(HTTPStatus.OK, path.read_bytes(), mime or "application/octet-stream")
+            content_type = mime or ("audio/mpeg" if path.suffix == ".mp3" else "application/octet-stream")
+            data = path.read_bytes()
+            range_header = self.headers.get("Range")
+            if range_header and range_header.startswith("bytes=") and data:
+                spec = range_header[6:].split(",", 1)[0].strip()
+                start_str, sep, end_str = spec.partition("-")
+                if sep and (start_str or end_str):
+                    try:
+                        total = len(data)
+                        if start_str:
+                            start = int(start_str)
+                            end = min(int(end_str), total - 1) if end_str else total - 1
+                        else:
+                            length = min(int(end_str), total)
+                            start = total - length
+                            end = total - 1
+                        if 0 <= start <= end < total:
+                            self.reply(
+                                HTTPStatus.PARTIAL_CONTENT,
+                                data[start : end + 1],
+                                content_type,
+                                {
+                                    "Accept-Ranges": "bytes",
+                                    "Content-Range": f"bytes {start}-{end}/{total}",
+                                },
+                            )
+                            return
+                        self.reply(
+                            HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE,
+                            b"",
+                            content_type,
+                            {"Content-Range": f"bytes */{total}"},
+                        )
+                        return
+                    except ValueError:
+                        pass
+
+            self.reply(HTTPStatus.OK, data, content_type, {"Accept-Ranges": "bytes"})
 
         def do_POST(self) -> None:
             url = urlsplit(self.path)

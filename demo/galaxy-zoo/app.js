@@ -878,6 +878,390 @@ function setupHero() {
   updateMotion();
 }
 
+function setupAudio() {
+  const THEME_URL = "assets/star-wars-theme.mp3";
+  const SCREAM_URL = "assets/r2d2-scream.mp3";
+  const THEME_LOOP_START = 0.55;
+  const THEME_VOLUME = 0.42;
+  const THEME_DUCK_VOLUME = 0.24;
+  const SCREAM_VOLUME = 0.56;
+  const FIRST_SCREAM_DELAY = [12_000, 22_000];
+  const NEXT_SCREAM_DELAY = [20_000, 45_000];
+  const UNLOCK_EVENTS = ["pointerdown", "touchend", "click", "keydown"];
+
+  const toggle = $("sound-toggle");
+  const tip = toggle?.querySelector(".sound-tip");
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+  let useFallback = !AudioCtx || location.protocol === "file:";
+  let soundEnabled = true;
+  let firstScream = true;
+  let screamTimer = null;
+  let unlockAttached = false;
+
+  let ctx = null;
+  let masterGain = null;
+  let themeGain = null;
+  let themeBufferPromise = null;
+  let screamBufferPromise = null;
+  let themeSource = null;
+  let themeStarting = false;
+  let screamSource = null;
+
+  let fallbackTheme = null;
+  let fallbackScream = null;
+
+  function randomDelay([minMs, maxMs]) {
+    return Math.round(minMs + Math.random() * (maxMs - minMs));
+  }
+
+  function isPlaying() {
+    if (!soundEnabled) return false;
+    if (useFallback) return Boolean(fallbackTheme && !fallbackTheme.paused);
+    return Boolean(ctx && ctx.state === "running");
+  }
+
+  function updateButton() {
+    if (!toggle) return;
+    const playing = isPlaying();
+    toggle.setAttribute("aria-pressed", String(playing));
+    if (soundEnabled && !playing) toggle.setAttribute("data-pending", "true");
+    else toggle.removeAttribute("data-pending");
+    if (!playing) toggle.removeAttribute("data-r2d2");
+    if (tip) tip.textContent = playing ? "🔇 silenciar som" : "🔊 ativar som";
+  }
+
+  function clearScreamTimer() {
+    if (screamTimer !== null) {
+      clearTimeout(screamTimer);
+      screamTimer = null;
+    }
+  }
+
+  function stopActiveScream() {
+    if (useFallback) {
+      if (fallbackScream && !fallbackScream.paused) {
+        fallbackScream.pause();
+        fallbackScream.currentTime = 0;
+      }
+      if (fallbackTheme) fallbackTheme.volume = THEME_VOLUME;
+      toggle?.removeAttribute("data-r2d2");
+      return;
+    }
+    if (screamSource) {
+      const active = screamSource;
+      screamSource = null;
+      try { active.stop(); } catch {}
+      try { active.disconnect(); } catch {}
+    }
+    toggle?.removeAttribute("data-r2d2");
+    if (ctx && themeGain) {
+      const now = ctx.currentTime;
+      themeGain.gain.cancelScheduledValues(now);
+      themeGain.gain.setValueAtTime(THEME_VOLUME, now);
+    }
+  }
+
+  function scheduleNextScream() {
+    clearScreamTimer();
+    if (!isPlaying()) return;
+    if (!useFallback && screamSource) return;
+    if (useFallback && fallbackScream && !fallbackScream.paused) return;
+    const range = firstScream ? FIRST_SCREAM_DELAY : NEXT_SCREAM_DELAY;
+    screamTimer = setTimeout(() => {
+      screamTimer = null;
+      triggerScream();
+    }, randomDelay(range));
+  }
+
+  function ensureContext() {
+    if (useFallback) return null;
+    if (!ctx) {
+      try {
+        ctx = new AudioCtx();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 1;
+        masterGain.connect(ctx.destination);
+        themeGain = ctx.createGain();
+        themeGain.gain.value = THEME_VOLUME;
+        themeGain.connect(masterGain);
+        ctx.addEventListener("statechange", () => {
+          if (ctx.state === "running" && soundEnabled) {
+            detachUnlockListeners();
+            ensureThemePlaying();
+            if (themeSource && screamTimer === null && !screamSource) {
+              scheduleNextScream();
+            }
+          }
+          updateButton();
+        });
+      } catch {
+        useFallback = true;
+        ctx = null;
+        return null;
+      }
+    }
+    return ctx;
+  }
+
+  function decodeAsset(url) {
+    const context = ensureContext();
+    if (!context) return Promise.reject(new Error("Web Audio indisponível."));
+    return fetch(url)
+      .then(response => {
+        if (!response.ok) throw new Error();
+        return response.arrayBuffer();
+      })
+      .then(bytes => context.decodeAudioData(bytes));
+  }
+
+  function loadThemeBuffer() {
+    if (!themeBufferPromise) {
+      themeBufferPromise = decodeAsset(THEME_URL).catch(error => {
+        themeBufferPromise = null;
+        throw error;
+      });
+    }
+    return themeBufferPromise;
+  }
+
+  function loadScreamBuffer() {
+    if (!screamBufferPromise) {
+      screamBufferPromise = decodeAsset(SCREAM_URL).catch(error => {
+        screamBufferPromise = null;
+        throw error;
+      });
+    }
+    return screamBufferPromise;
+  }
+
+  function ensureFallbackElements() {
+    if (!fallbackTheme) {
+      fallbackTheme = new Audio(THEME_URL);
+      fallbackTheme.preload = "auto";
+      fallbackTheme.volume = THEME_VOLUME;
+      fallbackTheme.addEventListener("ended", () => {
+        if (!soundEnabled) return;
+        fallbackTheme.currentTime = fallbackTheme.duration > THEME_LOOP_START + 1 ? THEME_LOOP_START : 0;
+        fallbackTheme.play().catch(() => {});
+      });
+      fallbackTheme.addEventListener("play", () => {
+        detachUnlockListeners();
+        if (screamTimer === null && (!fallbackScream || fallbackScream.paused)) {
+          scheduleNextScream();
+        }
+        updateButton();
+      });
+      fallbackTheme.addEventListener("pause", updateButton);
+    }
+    if (!fallbackScream) {
+      fallbackScream = new Audio(SCREAM_URL);
+      fallbackScream.preload = "auto";
+      fallbackScream.volume = SCREAM_VOLUME;
+      fallbackScream.addEventListener("ended", () => {
+        if (fallbackTheme) fallbackTheme.volume = THEME_VOLUME;
+        toggle?.removeAttribute("data-r2d2");
+        if (soundEnabled && isPlaying()) scheduleNextScream();
+      });
+    }
+  }
+
+  function startFallbackPlayback() {
+    ensureFallbackElements();
+    if (!soundEnabled) return;
+    if (fallbackTheme.currentTime === 0 && fallbackTheme.readyState >= 1 && fallbackTheme.duration > THEME_LOOP_START + 1) {
+      fallbackTheme.currentTime = THEME_LOOP_START;
+    }
+    fallbackTheme.play().then(() => {
+      updateButton();
+    }).catch(() => {
+      updateButton();
+    });
+  }
+
+  async function ensureThemePlaying() {
+    if (!soundEnabled) return;
+    if (useFallback) {
+      startFallbackPlayback();
+      return;
+    }
+    const context = ensureContext();
+    if (!context || context.state !== "running" || themeSource || themeStarting) return;
+    themeStarting = true;
+    try {
+      const buffer = await loadThemeBuffer();
+      if (!soundEnabled || !ctx || ctx.state !== "running" || themeSource) return;
+      const source = ctx.createBufferSource();
+      const loopStart = buffer.duration > THEME_LOOP_START + 1 ? THEME_LOOP_START : 0;
+      source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = loopStart;
+      source.loopEnd = buffer.duration;
+      source.connect(themeGain);
+      source.addEventListener("ended", () => {
+        if (themeSource === source) themeSource = null;
+      });
+      source.start(0, loopStart);
+      themeSource = source;
+      scheduleNextScream();
+    } catch {
+      useFallback = true;
+      startFallbackPlayback();
+    } finally {
+      themeStarting = false;
+      updateButton();
+    }
+  }
+
+  async function triggerScream() {
+    if (!isPlaying()) return;
+    if (document.hidden) {
+      scheduleNextScream();
+      return;
+    }
+    firstScream = false;
+
+    if (useFallback) {
+      ensureFallbackElements();
+      if (!fallbackScream.paused) return;
+      if (fallbackTheme) fallbackTheme.volume = THEME_DUCK_VOLUME;
+      fallbackScream.currentTime = 0;
+      toggle?.setAttribute("data-r2d2", "true");
+      fallbackScream.play().catch(() => {
+        if (fallbackTheme) fallbackTheme.volume = THEME_VOLUME;
+        toggle?.removeAttribute("data-r2d2");
+        scheduleNextScream();
+      });
+      return;
+    }
+
+    if (screamSource) return;
+    try {
+      const buffer = await loadScreamBuffer();
+      if (!isPlaying() || screamSource) return;
+      const now = ctx.currentTime;
+      const dur = buffer.duration;
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(SCREAM_VOLUME, now + 0.05);
+      if (dur > 0.16) {
+        env.gain.setValueAtTime(SCREAM_VOLUME, now + dur - 0.08);
+        env.gain.linearRampToValueAtTime(0.0001, now + dur);
+      }
+      env.connect(masterGain);
+
+      themeGain.gain.cancelScheduledValues(now);
+      themeGain.gain.setValueAtTime(themeGain.gain.value, now);
+      themeGain.gain.linearRampToValueAtTime(THEME_DUCK_VOLUME, now + 0.25);
+      themeGain.gain.setValueAtTime(THEME_DUCK_VOLUME, now + Math.max(0.3, dur - 0.45));
+      themeGain.gain.linearRampToValueAtTime(THEME_VOLUME, now + dur);
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(env);
+      screamSource = source;
+      toggle?.setAttribute("data-r2d2", "true");
+
+      source.addEventListener("ended", () => {
+        try { env.disconnect(); } catch {}
+        if (screamSource === source) {
+          screamSource = null;
+          toggle?.removeAttribute("data-r2d2");
+          if (isPlaying()) scheduleNextScream();
+        }
+      });
+      source.start(now);
+    } catch {
+      scheduleNextScream();
+    }
+  }
+
+  function resumePlayback() {
+    if (!soundEnabled) return;
+    if (useFallback) {
+      startFallbackPlayback();
+      return;
+    }
+    const context = ensureContext();
+    if (!context) {
+      startFallbackPlayback();
+      return;
+    }
+    if (context.state !== "running") {
+      context.resume().catch(() => {});
+    }
+    ensureThemePlaying();
+    if (context.state === "running" && themeSource && screamTimer === null && !screamSource) {
+      scheduleNextScream();
+    }
+  }
+
+  function pausePlayback() {
+    clearScreamTimer();
+    stopActiveScream();
+    if (useFallback) {
+      fallbackTheme?.pause();
+    } else if (ctx && ctx.state === "running") {
+      ctx.suspend().catch(() => {});
+    }
+    updateButton();
+  }
+
+  function onUnlockGesture(event) {
+    if (event.target?.closest?.("#sound-toggle")) return;
+    if (!soundEnabled) {
+      detachUnlockListeners();
+      return;
+    }
+    if (isPlaying()) {
+      detachUnlockListeners();
+      return;
+    }
+    resumePlayback();
+  }
+
+  function attachUnlockListeners() {
+    if (unlockAttached) return;
+    unlockAttached = true;
+    for (const type of UNLOCK_EVENTS) {
+      document.addEventListener(type, onUnlockGesture, {passive: true});
+    }
+  }
+
+  function detachUnlockListeners() {
+    if (!unlockAttached) return;
+    unlockAttached = false;
+    for (const type of UNLOCK_EVENTS) {
+      document.removeEventListener(type, onUnlockGesture);
+    }
+  }
+
+  toggle?.addEventListener("click", () => {
+    if (isPlaying()) {
+      soundEnabled = false;
+      detachUnlockListeners();
+      pausePlayback();
+    } else {
+      soundEnabled = true;
+      resumePlayback();
+      updateButton();
+    }
+  });
+
+  attachUnlockListeners();
+  updateButton();
+
+  setTimeout(() => {
+    if (!soundEnabled) return;
+    if (!useFallback) {
+      loadThemeBuffer().catch(() => {});
+      loadScreamBuffer().catch(() => {});
+    }
+    resumePlayback();
+  }, 120);
+}
+
 const threeDecimals = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 3, maximumFractionDigits: 3});
 
 function renderTargetSimulator() {
@@ -1113,6 +1497,7 @@ async function loadStudy() {
 
 async function start() {
   setupHero();
+  setupAudio();
   setupSelects();
   setupClassifier();
   window.addEventListener("hashchange", route);
