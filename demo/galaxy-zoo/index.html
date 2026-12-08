@@ -74,7 +74,10 @@
           </div>
           <div class="photo-stage">
             <div class="photo-frame">
-              <img id="photo" alt="" hidden>
+              <div id="photo-box" class="photo-box" hidden>
+                <img id="photo" alt="">
+                <canvas id="attention-canvas" class="attention-canvas" aria-hidden="true" hidden></canvas>
+              </div>
               <div id="photo-placeholder" class="photo-placeholder">
                 <svg class="photo-hologram" aria-hidden="true" focusable="false"><use href="#spiral-galaxy"/></svg>
                 <p>Arraste uma imagem para cá</p>
@@ -87,6 +90,24 @@
             <span id="photo-id"></span>
             <button type="button" data-upload class="button small upload-button"><span class="button-upload" aria-hidden="true"></span><span id="replace-photo-label">Escolher imagem</span></button>
           </figcaption>
+          <div class="attention-bar">
+            <div class="attention-row">
+              <label class="switch-control" for="attention-toggle">
+                <input type="checkbox" switch role="switch" id="attention-toggle" disabled>
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                <span class="switch-label">Regiões analisadas</span>
+              </label>
+              <div id="attention-regimes" class="switch attention-regimes" role="group" aria-label="Regime do mapa de regiões" hidden>
+                <button type="button" value="soft" aria-pressed="true">soft</button>
+                <button type="button" value="hard" aria-pressed="false">hard</button>
+                <button type="button" value="smooth" aria-pressed="false">smooth</button>
+              </div>
+            </div>
+            <div id="attention-meta" class="attention-meta" hidden>
+              <p id="attention-note" class="attention-note"></p>
+              <span class="heat-scale" aria-hidden="true"><span>menor peso</span><i></i><span>maior peso</span></span>
+            </div>
+          </div>
         </figure>
 
         <section class="prediction" aria-labelledby="predict-title">
@@ -165,11 +186,26 @@
         <div id="examples" class="examples" role="group" aria-label="Galáxias do teste"></div>
         <div id="example-detail" class="example-detail" hidden>
           <figure class="example-figure">
-            <img id="example-photo" alt="">
+            <div class="photo-box example-photo-box">
+              <img id="example-photo" alt="">
+              <canvas id="example-attention-canvas" class="attention-canvas" aria-hidden="true" hidden></canvas>
+            </div>
             <figcaption>
               <h3 id="example-label"></h3>
               <p id="example-votes"></p>
             </figcaption>
+            <div class="example-attention-controls">
+              <label class="switch-control compact" for="example-attention-toggle">
+                <input type="checkbox" switch role="switch" id="example-attention-toggle" disabled>
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                <span class="switch-label">Regiões analisadas</span>
+              </label>
+              <div id="example-attention-regimes" class="switch attention-regimes" role="group" aria-label="Regime do mapa do exemplo" hidden>
+                <button type="button" value="soft" aria-pressed="true">soft</button>
+                <button type="button" value="hard" aria-pressed="false">hard</button>
+                <button type="button" value="smooth" aria-pressed="false">smooth</button>
+              </div>
+            </div>
           </figure>
           <section class="example-prediction" aria-labelledby="example-predict-title">
             <div class="predict-head">
