@@ -498,8 +498,8 @@ function drawThresholdChart() {
 
   const vals = th.values;
   const all = names.flatMap(name => th.f1[name]);
-  const min = Math.floor(Math.min(...all) / 0.05) * 0.05;
-  const max = Math.ceil(Math.max(...all) / 0.05) * 0.05;
+  const min = Math.floor(Math.min(...all) / 0.1) * 0.1;
+  const max = Math.ceil(Math.max(...all) / 0.1) * 0.1;
   const left = 47, right = width - 16, top = 18, bottom = height - 30;
   const xAt = i => left + i * (right - left) / (vals.length - 1);
   const yAt = value => bottom - ((value - min) / (max - min || 1)) * (bottom - top);
@@ -508,7 +508,7 @@ function drawThresholdChart() {
   ctx.textBaseline = "middle";
   ctx.textAlign = "right";
   ctx.lineWidth = 1;
-  for (let value = min; value <= max + 1e-9; value += 0.05) {
+  for (let value = min; value <= max + 1e-9; value += 0.1) {
     const y = yAt(value);
     ctx.strokeStyle = "#263235";
     ctx.beginPath();
