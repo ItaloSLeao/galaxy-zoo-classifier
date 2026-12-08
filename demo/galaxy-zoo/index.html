@@ -20,10 +20,16 @@
 </svg>
 <header class="top">
   <div class="shell top-inner">
-    <a class="brand" href="#classificar">
-      <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#spiral-galaxy"/></svg>
-      <span>Galaxy Zoo <b>II</b></span>
-    </a>
+    <div class="brand">
+      <a class="brand-home" href="#classificar">
+        <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#spiral-galaxy"/></svg>
+        <span>Galaxy Zoo</span>
+      </a>
+      <button type="button" id="motion-toggle" class="brand-ii" aria-controls="cover" aria-pressed="false" aria-label="Pausar animações da capa">
+        <span aria-hidden="true">II</span>
+        <span class="brand-ii-tip" aria-hidden="true">pausar capa</span>
+      </button>
+    </div>
     <nav aria-label="Navegação principal">
       <a href="#classificar" data-nav="classificar">Classificar</a>
       <a href="#metodo" data-nav="metodo">O método</a>
@@ -568,7 +574,6 @@
       <p><a href="https://esahubble.org/images/heic0602a/" target="_blank" rel="noopener noreferrer">Messier 101</a> por European Space Agency &amp; NASA sob a licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
       <p class="footer-credits">Dados do Hubble de K.D. Kuntz, F. Bresolin, J. Trauger, J. Mould e Y.-H. Chu. Processamento de Davide De Martin (ESA/Hubble).</p>
       <p class="footer-credits">Imagens terrestres de Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum e George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF.</p>
-      <button type="button" id="motion-toggle" class="button small outline footer-motion" aria-controls="cover" hidden>Pausar animações da capa</button>
     </div>
   </div>
 </footer>

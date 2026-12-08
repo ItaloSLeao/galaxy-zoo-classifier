@@ -14,8 +14,15 @@ button,a,select{-webkit-tap-highlight-color:transparent}
 .shell{width:min(1280px,calc(100% - 100px));margin-inline:auto}
 .top{border-bottom:1px solid #253034;background:#0e1416}
 .top-inner{min-height:68px;display:grid;grid-template-columns:1fr auto 1fr;gap:26px;align-items:center;font-family:var(--display);text-transform:lowercase}
-.brand{text-decoration:none;display:flex;align-items:center;gap:10px;width:max-content;letter-spacing:.005em;font-size:1.1rem}
-.brand b{color:var(--mint);font-weight:400}
+.brand{display:flex;align-items:center;gap:.28em;width:max-content;letter-spacing:.005em;font-size:1.1rem}
+.brand-home{text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.brand-ii{position:relative;border:0;padding:0 2px;margin:0;background:transparent;color:var(--mint);font:inherit;text-transform:inherit;letter-spacing:inherit;line-height:1;cursor:pointer;transition:color .2s,text-shadow .2s,transform .2s}
+.brand-ii:hover,.brand-ii:focus-visible{color:var(--hologram);text-shadow:0 0 11px #8ff4ff7a;transform:scale(1.06)}
+.brand-ii[aria-pressed="true"]:hover,.brand-ii[aria-pressed="true"]:focus-visible{color:var(--starlight);text-shadow:0 0 11px #f6d39a7a}
+.brand-ii:disabled{cursor:default;pointer-events:none}
+.brand-ii-tip{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,-4px);padding:4px 9px;border-radius:999px;border:1px solid #355863;background:#0a1418f2;color:#dffaff;font:500 .72rem/1.2 var(--sans);text-transform:none;letter-spacing:.01em;white-space:nowrap;opacity:0;pointer-events:none;box-shadow:0 6px 18px #0009;transition:opacity .18s,transform .18s;z-index:20}
+.brand-ii:hover .brand-ii-tip,.brand-ii:focus-visible .brand-ii-tip{opacity:1;transform:translate(-50%,0)}
+.brand-ii[aria-pressed="true"] .brand-ii-tip{border-color:#6e5b3f;color:var(--starlight)}
 .brand-mark{width:24px;height:24px;flex:none;color:var(--mint);stroke-width:3.2}
 nav{align-self:stretch;display:flex;gap:23px;align-items:stretch}
 nav a{display:flex;align-items:center;text-decoration:none;color:var(--sub);font-size:.83rem;position:relative;white-space:nowrap}

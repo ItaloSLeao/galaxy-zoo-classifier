@@ -853,17 +853,22 @@ function setupDashboard() {
 function setupHero() {
   const hero = $("cover");
   const toggle = $("motion-toggle");
+  const tip = toggle?.querySelector(".brand-ii-tip");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let paused = false;
 
   function updateMotion() {
     const animate = !paused && !reducedMotion.matches;
     hero.classList.toggle("is-animated", animate);
-    toggle.hidden = reducedMotion.matches;
-    toggle.textContent = animate ? "Pausar animações da capa" : "Retomar animações da capa";
+    if (!toggle) return;
+    toggle.disabled = reducedMotion.matches;
+    toggle.setAttribute("aria-pressed", String(!animate));
+    toggle.setAttribute("aria-label", animate ? "Pausar animações da capa" : "Retomar animações da capa");
+    if (tip) tip.textContent = animate ? "⏸ pausar capa" : "▶ retomar capa";
   }
 
-  toggle.addEventListener("click", () => {
+  toggle?.addEventListener("click", () => {
+    if (reducedMotion.matches) return;
     paused = !paused;
     updateMotion();
   });
