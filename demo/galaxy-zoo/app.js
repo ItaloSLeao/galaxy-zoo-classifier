@@ -389,6 +389,9 @@ function setupSelects() {
 let currentRegime = "soft";
 let hoverIndex = null;
 let lossHoverIndex = null;
+let calRef = "fracao";
+let calHoverBin = null;
+let strataKind = "margem";
 
 function drawConfusion() {
   const seed = $("matrix-seed").value;
@@ -477,6 +480,213 @@ function drawChart() {
       ctx.fill();
     });
   });
+}
+
+function drawCalibrationChart() {
+  const cal = study?.analysis?.calibration;
+  if (!cal || $("resultados").hidden) return;
+  const canvas = $("cal-chart");
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+
+  const left = 44, right = width - 16, top = 16, bottom = height - 30;
+  const xAt = v => left + v * (right - left);
+  const yAt = v => bottom - v * (bottom - top);
+
+  ctx.font = "12px Geist, system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 1;
+  for (let t = 0; t <= 1.001; t += 0.25) {
+    const y = yAt(t);
+    ctx.strokeStyle = "#263235";
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#abb6b1";
+    ctx.fillText(Math.round(t * 100) + "%", left - 8, y);
+    ctx.textAlign = "center";
+    ctx.fillText(Math.round(t * 100) + "%", xAt(t), bottom + 18);
+  }
+
+  ctx.strokeStyle = "#5c6f69";
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(xAt(0), yAt(0));
+  ctx.lineTo(xAt(1), yAt(1));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  names.forEach((name, n) => {
+    const pts = cal.bins[name];
+    ctx.strokeStyle = colors[name];
+    ctx.lineWidth = 2;
+    ctx.setLineDash(n === 1 ? [5, 4] : n === 2 ? [2, 4] : []);
+    ctx.beginPath();
+    pts.forEach((pt, i) => {
+      const px = xAt(pt.score);
+      const py = yAt(pt[calRef]);
+      if (i) ctx.lineTo(px, py);
+      else ctx.moveTo(px, py);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = colors[name];
+    pts.forEach(pt => {
+      ctx.beginPath();
+      ctx.arc(xAt(pt.score), yAt(pt[calRef]), calHoverBin === pt.bin ? 4.8 : 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  });
+}
+
+function renderEceStrip() {
+  const ece = study?.analysis?.calibration?.ece?.[calRef];
+  if (!ece) return;
+  const bestVal = Math.min(...names.map(name => ece[name]));
+  $("ece-strip").innerHTML = names.map(name => `
+    <div class="ece-chip${ece[name] === bestVal ? " best" : ""}" style="--reg-color:${colors[name]}">
+      <span>ECE ${name} (${calRef === "fracao" ? "votos" : "maioria"})</span>
+      <strong>${fixed.format(ece[name])}</strong>
+    </div>`).join("");
+}
+
+function renderStrata() {
+  const entries = study?.analysis?.strata?.[strataKind];
+  if (!entries) return;
+  const signedOne = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "always"});
+  $("strata-list").innerHTML = entries.map(entry => {
+    const netClass = entry.netSoftSmooth < 0 ? " neg" : "";
+    return `
+      <div class="stratum-card">
+        <div class="stratum-head">
+          <strong>${entry.label}</strong>
+          <span>${number.format(entry.n)} galáxias</span>
+          <span class="stratum-net${netClass}">soft − smooth: ${signedOne.format(entry.netSoftSmooth)} / semente</span>
+        </div>
+        ${names.map(name => `
+          <div class="gen-row" style="--reg-color:${colors[name]}">
+            <span>${name}</span>
+            <div class="gen-track"><span style="width:${(entry.f1[name] * 100).toFixed(1)}%"></span></div>
+            <em>${fixed.format(entry.f1[name])}</em>
+          </div>`).join("")}
+      </div>`;
+  }).join("");
+  for (const button of $("strata-switch").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.value === strataKind));
+  }
+}
+
+function setupAnalysisPanels() {
+  const analysis = study?.analysis;
+  const section = $("analysis-section");
+  if (!analysis || !section) return;
+
+  if (analysis.summary) {
+    const rows = [
+      {label: "F1-macro", key: "f1", format: fixed, higher: true},
+      {label: "Acurácia", key: "accuracy", format: percentage, higher: true},
+      {label: "ROC-AUC", key: "rocAuc", format: fixed, higher: true},
+      {label: "Average Precision (AP)", key: "ap", format: fixed, higher: true},
+      {label: "Recall (com braços)", key: "recallPos", format: percentage, higher: true},
+      {label: "Recall (sem braços)", key: "recallNeg", format: percentage, higher: true},
+      {label: "Brier (maioria)", key: "brier", format: fixed, higher: false},
+      {label: "MSE (fração de votos)", key: "mseVotes", format: fixed, higher: false},
+    ];
+    const head = `<thead><tr><th scope="col">Métrica</th>${names.map(n => `<th scope="col">${n}</th>`).join("")}</tr></thead>`;
+    const body = rows.map(row => {
+      const vals = names.map(n => analysis.summary[n][row.key]);
+      const target = row.higher ? Math.max(...vals) : Math.min(...vals);
+      return `<tr><th scope="row">${row.label}</th>${names.map((n, i) =>
+        `<td${vals[i] === target ? ' class="best"' : ""}>${row.format.format(vals[i])}</td>`
+      ).join("")}</tr>`;
+    }).join("");
+    $("summary-table").innerHTML = head + "<tbody>" + body + "</tbody>";
+  }
+
+  if (analysis.contrasts) {
+    const pts = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "always"});
+    const maxEdge = Math.max(...analysis.contrasts.map(c => Math.abs(c.ciHigh)), 0.015);
+    const span = maxEdge * 1.15;
+    const toPct = v => ((v + 0.002) / (span + 0.002)) * 100;
+    const zeroPct = toPct(0);
+    $("contrasts-list").innerHTML = analysis.contrasts.map(item => {
+      const lo = Math.max(0, toPct(item.ciLow));
+      const hi = Math.min(100, toPct(item.ciHigh));
+      const mid = Math.max(0, Math.min(100, toPct(item.delta)));
+      return `
+        <div class="contrast-item">
+          <div class="contrast-head">
+            <strong>${item.label}</strong>
+            <span class="contrast-delta">${pts.format(item.delta * 100)} p.p.</span>
+          </div>
+          <div class="contrast-bar" aria-hidden="true">
+            <span class="contrast-zero" style="left:${zeroPct.toFixed(1)}%"></span>
+            <span class="contrast-ci" style="left:${lo.toFixed(1)}%;width:${Math.max(1.5, hi - lo).toFixed(1)}%"></span>
+            <span class="contrast-point" style="left:${mid.toFixed(1)}%"></span>
+          </div>
+          <div class="contrast-meta">
+            <span>IC 95%: ${pts.format(item.ciLow * 100)} a ${pts.format(item.ciHigh * 100)} p.p.</span>
+            <span>${item.seedsWon} de ${item.nSeeds} sementes</span>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  if (analysis.calibration) {
+    $("cal-legend").innerHTML = names.map(name => `<span class="legend-key" style="--reg-color:${colors[name]}">${name}</span>`).join("");
+    for (const button of $("cal-ref-switch").querySelectorAll("button")) {
+      button.addEventListener("click", () => {
+        calRef = button.value;
+        for (const opt of $("cal-ref-switch").querySelectorAll("button")) {
+          opt.setAttribute("aria-pressed", String(opt.value === calRef));
+        }
+        $("cal-value").textContent = "";
+        renderEceStrip();
+        drawCalibrationChart();
+      });
+    }
+    $("cal-chart").addEventListener("pointermove", event => {
+      const width = $("cal-chart").clientWidth;
+      const x = event.clientX - $("cal-chart").getBoundingClientRect().left;
+      const score = Math.max(0, Math.min(0.999, (x - 44) / (width - 60)));
+      const bin = Math.min(9, Math.floor(score * 10));
+      if (calHoverBin === bin) return;
+      calHoverBin = bin;
+      const parts = names.map(name => {
+        const pt = analysis.calibration.bins[name].find(p => p.bin === bin);
+        return pt ? `${name} ${percentage.format(pt[calRef])}` : null;
+      }).filter(Boolean);
+      $("cal-value").textContent = parts.length ? `Faixa ${bin * 10}–${(bin + 1) * 10}%: ${parts.join(", ")}` : "";
+      drawCalibrationChart();
+    });
+    $("cal-chart").addEventListener("pointerleave", () => {
+      calHoverBin = null;
+      $("cal-value").textContent = "";
+      drawCalibrationChart();
+    });
+    new ResizeObserver(drawCalibrationChart).observe($("cal-chart-wrap"));
+    renderEceStrip();
+  }
+
+  if (analysis.strata) {
+    for (const button of $("strata-switch").querySelectorAll("button")) {
+      button.addEventListener("click", () => {
+        strataKind = button.value;
+        renderStrata();
+      });
+    }
+    renderStrata();
+  }
+
+  section.hidden = false;
 }
 
 function setupDashboard() {
@@ -770,7 +980,12 @@ function route(event) {
     const titleId = active === "resultados" ? "results-title" : active === "metodo" ? "method-title" : "classify-title";
     $(titleId).focus({preventScroll: true});
   }
-  if (active === "resultados") requestAnimationFrame(drawChart);
+  if (active === "resultados") {
+    requestAnimationFrame(() => {
+      drawChart();
+      drawCalibrationChart();
+    });
+  }
   if (active === "metodo") requestAnimationFrame(drawLossChart);
 }
 
@@ -801,9 +1016,11 @@ async function start() {
     setupQuickSamples();
     setupMethodView();
     setupDashboard();
+    setupAnalysisPanels();
     setupExamples();
     document.querySelector(".dashboard").hidden = false;
     drawChart();
+    drawCalibrationChart();
   } catch (error) {
     status("study-summary", "Não foi possível carregar os resultados. Abra o endereço exibido pelo comando da demo.", true);
   }
