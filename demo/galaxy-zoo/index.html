@@ -455,6 +455,13 @@
             <p class="technical">O saldo indica quantas galáxias a mais o <em>soft</em> acertou sobre o <em>smooth</em> por semente, em média, dentro de cada faixa.</p>
           </section>
         </div>
+        <section class="dash-panel">
+          <div class="dash-head">
+            <div><h2>Sensibilidade ao limiar na validação</h2><p>F1-macro médio nas cinco sementes variando o ponto de corte de 0,20 a 0,80 (linha vertical marca o limiar oficial 0,50).</p></div>
+          </div>
+          <div class="chart chart-compact" id="thresh-chart-wrap"><canvas id="thresh-chart" aria-label="Curva de sensibilidade do F1-macro ao limiar na validação" role="img"></canvas></div>
+          <div class="chart-caption"><div id="thresh-legend" class="chart-legend"></div><span id="thresh-value" aria-live="polite"></span></div>
+        </section>
       </section>
 
       <section class="examples-section" aria-labelledby="examples-title" hidden>
@@ -497,6 +504,46 @@
           </section>
         </div>
       </section>
+      <section class="conclusions-section" aria-labelledby="conclusions-title">
+        <div class="section-lead">
+          <h2 id="conclusions-title">Conclusões e limitações</h2>
+          <p>O que o experimento controlado comprovou no Galaxy Zoo 2 e até onde os resultados vão.</p>
+        </div>
+        <div class="conclusions-grid">
+          <article class="guide-card" style="--card-accent:var(--mint)">
+            <span class="card-tag">5 de 5 sementes</span>
+            <h3>Soft superou os dois controles</h3>
+            <p>Preservar a fração de votos por imagem superou <em>smooth</em> (+0,85 p.p.) e <em>hard</em> (+1,10 p.p.) nas cinco sementes, provando que o ganho vai além de uma suavização uniforme.</p>
+          </article>
+          <article class="guide-card" style="--card-accent:var(--hologram)">
+            <span class="card-tag">Calibração</span>
+            <h3>Escores mais fiéis aos votos</h3>
+            <p>Contra a fração de votos dos voluntários, o regime <em>soft</em> reduziu o erro de calibração (ECE) para <strong>0,0338</strong>, contra 0,0608 do <em>smooth</em> e 0,0724 do <em>hard</em>.</p>
+          </article>
+          <article class="guide-card" style="--card-accent:var(--smooth)">
+            <span class="card-tag">Trade-off</span>
+            <h3>Mais braços recuperados</h3>
+            <p>O ganho veio principalmente do aumento de recall na classe positiva (<strong>73,1%</strong> vs 70,0% no <em>smooth</em>), com recuo menor na classe negativa (74,7% vs 76,0%).</p>
+          </article>
+          <article class="guide-card" style="--card-accent:var(--starlight)">
+            <span class="card-tag">Estratos</span>
+            <h3>Força nas votações claras</h3>
+            <p>Na análise exploratória pareada, a maior diferença líquida de acertos apareceu nas galáxias mais distantes do empate (margem acima de 0,25 e 20 ou mais votos).</p>
+          </article>
+        </div>
+
+        <div class="limitations-panel">
+          <div>
+            <h3>Limitações e escopo</h3>
+            <p>Os resultados se aplicam à revisão <code>7d1040d</code> do Galaxy Zoo 2 e aos critérios de inclusão adotados. A <em>SpiralCNN</em> (5.601 parâmetros, entrada 128 × 128) prioriza contraste experimental controlado, não acurácia máxima absoluta; escores em fotos externas não são probabilidades calibradas.</p>
+          </div>
+          <div class="project-links">
+            <a class="button small outline" href="https://github.com/ItaloSLeao/galaxy-zoo-classifier" target="_blank" rel="noopener noreferrer">Repositório no GitHub</a>
+            <a class="button small outline" href="https://huggingface.co/aitalo/galaxy-soft" target="_blank" rel="noopener noreferrer">Modelo no Hugging Face</a>
+          </div>
+        </div>
+      </section>
+
       <details class="methods">
         <summary>Como foi feita a comparação</summary>
         <div class="method-grid">
@@ -512,8 +559,9 @@
 <footer class="footer">
   <div class="shell footer-inner">
     <div class="footer-group">
-      <h2>Galaxy Zoo 2</h2>
-      <p>Imagens e votos de <a href="https://huggingface.co/datasets/mwalmsley/gz2" target="_blank" rel="noopener noreferrer">mwalmsley/gz2</a> sob a licença <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p>
+      <h2>Galaxy Soft</h2>
+      <p>Estudo de Visão Computacional por <a href="https://github.com/ItaloSLeao" target="_blank" rel="noopener noreferrer">Ítalo Leão</a> · Ciência da Computação (UESB).</p>
+      <p class="footer-credits">Imagens e votos de <a href="https://huggingface.co/datasets/mwalmsley/gz2" target="_blank" rel="noopener noreferrer">mwalmsley/gz2</a> sob a licença <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.</p>
     </div>
     <div class="footer-group">
       <h2>Imagem de capa</h2>

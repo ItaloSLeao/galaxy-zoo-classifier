@@ -513,6 +513,14 @@ select{border:1px solid #49565a;border-radius:5px;background:#151e21;min-height:
 .stratum-head span{font-size:.77rem;color:var(--sub);font-variant-numeric:tabular-nums}
 .stratum-net{font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid #355845;background:#12251c;color:var(--mint);font-variant-numeric:tabular-nums}
 .stratum-net.neg{border-color:#5b3d38;background:#241716;color:#f3b5a7}
+.chart-compact{height:208px}
+.conclusions-section{margin-top:34px;display:grid;gap:16px}
+.conclusions-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.limitations-panel{padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--starlight);border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.limitations-panel h3{margin:0 0 6px;font:400 1.02rem/1.25 var(--display);text-transform:lowercase;color:var(--starlight)}
+.limitations-panel p{max-width:68ch;color:var(--sub);font:400 .93rem/1.5 var(--reading)}
+.limitations-panel code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82em;padding:1px 5px;border-radius:4px;background:#0a1012;border:1px solid var(--line);color:var(--hologram)}
+.project-links{display:flex;gap:10px;flex-wrap:wrap}
 .examples-section{margin-top:34px}
 .examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .sample{display:grid;grid-template-columns:74px 1fr 24px;text-align:left;align-items:center;overflow:hidden;padding:0;min-height:74px;background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;transition:background .18s,border-color .18s}
@@ -698,7 +706,7 @@ details summary{cursor:pointer;color:#cbd7d1}
   .top-inner{gap:18px}
   .top-note{font-size:.68rem}
   .arch-flow{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-strip,.conclusions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hyper-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
@@ -724,7 +732,7 @@ details summary{cursor:pointer;color:#cbd7d1}
   .content{padding:30px 0 42px}
   .section-lead{display:block}
   .section-lead h2{margin-bottom:4px}
-  .workspace,.dashboard-grid,.results-intro-inner,.example-detail,.guide-cards,.regime-cards,.method-two-col,.sim-bars,.analysis-two-col{grid-template-columns:1fr}
+  .workspace,.dashboard-grid,.results-intro-inner,.example-detail,.guide-cards,.regime-cards,.method-two-col,.sim-bars,.analysis-two-col,.conclusions-grid{grid-template-columns:1fr}
   .split-visual{flex-direction:column}
   .arch-flow,.hyper-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
   .specimen{border-right:0;border-bottom:1px solid var(--line)}
