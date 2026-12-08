@@ -388,6 +388,7 @@ function setupSelects() {
 
 let currentRegime = "soft";
 let hoverIndex = null;
+let lossHoverIndex = null;
 
 function drawConfusion() {
   const seed = $("matrix-seed").value;
@@ -562,10 +563,111 @@ function setupHero() {
   updateMotion();
 }
 
+const threeDecimals = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 3, maximumFractionDigits: 3});
+
+function renderTargetSimulator() {
+  const input = $("sim-votes");
+  if (!input) return;
+  const votes = Number(input.value);
+  const fraction = votes / 10;
+  const tie = votes === 5;
+  const majority = votes > 5 ? 1 : 0;
+  const alpha = 0.368;
+  const targets = {
+    soft: fraction,
+    hard: tie ? null : majority,
+    smooth: tie ? null : (majority === 1 ? 1 - alpha / 2 : alpha / 2),
+  };
+  $("sim-votes-label").textContent = `${votes} de 10 votos “sim” (${percentage.format(fraction)})`;
+  $("sim-bars").innerHTML = names.map(name => {
+    const val = targets[name];
+    return `
+      <div class="sim-card" style="--reg-color:${colors[name]}">
+        <div class="sim-card-top">
+          <span><i aria-hidden="true"></i>${name}</span>
+          <strong>${val === null ? "—" : threeDecimals.format(val)}</strong>
+        </div>
+        <div class="score-bar" aria-hidden="true"><span style="width:${val === null ? 0 : val * 100}%"></span></div>
+      </div>`;
+  }).join("");
+  $("sim-note").textContent = tie
+    ? "Com 5 de 10 votos (fração 0,500), não há maioria estrita — essa galáxia é excluída pelo critério de elegibilidade do estudo."
+    : votes === 10 || votes === 0
+      ? `Em votação unânime (${votes}/10), soft e hard coincidem em ${threeDecimals.format(fraction)}, enquanto smooth ainda recua para ${threeDecimals.format(targets.smooth)}.`
+      : `Com ${votes}/10, hard trata a galáxia como certeza absoluta (${threeDecimals.format(targets.hard)}), smooth fixa ${threeDecimals.format(targets.smooth)}, e soft acompanha exatamente ${threeDecimals.format(targets.soft)}.`;
+}
+
+function drawLossChart() {
+  const lossData = study?.analysis?.loss;
+  if (!lossData || $("metodo").hidden) return;
+  const canvas = $("loss-chart");
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+
+  const selected = $("loss-seed").value;
+  const series = selected === "mean" ? lossData.mean : lossData.seeds[selected];
+  const epochs = lossData.epochs;
+  const allVals = names.flatMap(name => series[name]);
+  const min = Math.floor(Math.min(...allVals) / 0.04) * 0.04;
+  const max = Math.ceil(Math.max(...allVals) / 0.04) * 0.04;
+  const left = 47, right = width - 16, top = 21, bottom = height - 33;
+  const xAt = i => left + i * (right - left) / (epochs.length - 1);
+  const yAt = value => bottom - ((value - min) / (max - min || 1)) * (bottom - top);
+
+  ctx.font = "12px Geist, system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "right";
+  ctx.lineWidth = 1;
+  for (let value = min; value <= max + 1e-9; value += 0.04) {
+    const y = yAt(value);
+    ctx.strokeStyle = "#2c383a";
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+    ctx.fillStyle = "#abb6b1";
+    ctx.fillText(value.toFixed(2).replace(".", ","), left - 8, y);
+  }
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#abb6b1";
+  [1, 5, 10, 15, 20].forEach(ep => ctx.fillText(String(ep), xAt(ep - 1), bottom + 20));
+  if (lossHoverIndex !== null) {
+    ctx.strokeStyle = "#60716b";
+    ctx.beginPath();
+    ctx.moveTo(xAt(lossHoverIndex), top);
+    ctx.lineTo(xAt(lossHoverIndex), bottom);
+    ctx.stroke();
+  }
+  names.forEach((name, n) => {
+    ctx.strokeStyle = colors[name];
+    ctx.lineWidth = 2;
+    ctx.setLineDash(n === 1 ? [5, 4] : n === 2 ? [2, 4] : []);
+    ctx.beginPath();
+    series[name].forEach((value, i) => i ? ctx.lineTo(xAt(i), yAt(value)) : ctx.moveTo(xAt(i), yAt(value)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (lossHoverIndex !== null) {
+      ctx.fillStyle = colors[name];
+      ctx.beginPath();
+      ctx.arc(xAt(lossHoverIndex), yAt(series[name][lossHoverIndex]), 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+}
+
 function setupMethodView() {
+  renderTargetSimulator();
+  $("sim-votes").addEventListener("input", renderTargetSimulator);
+
   const analysis = study?.analysis;
   if (!analysis) return;
-  const {cohorts, voting} = analysis;
+  const {cohorts, voting, generalization, loss} = analysis;
   if (cohorts?.teste && cohorts?.validacao) {
     const total = cohorts.treino.n + cohorts.validacao.n + cohorts.teste.n;
     $("kpi-total").textContent = number.format(total);
@@ -602,6 +704,57 @@ function setupMethodView() {
         </div>
       </div>`).join("");
   }
+  if (generalization) {
+    $("generalization-bars").innerHTML = names.map(name => {
+      const g = generalization[name];
+      const gap = (g.train - g.val) * 100;
+      const rows = [
+        {label: "Treino", val: g.train, op: 0.65},
+        {label: "Validação", val: g.val, op: 0.8},
+        {label: "Teste", val: g.test, op: 1},
+      ];
+      return `
+        <div class="gen-group" style="--reg-color:${colors[name]}">
+          <div class="gen-group-head">
+            <strong>${captions[name]}</strong>
+            <span>treino − val: +${gap.toFixed(2).replace(".", ",")} p.p.</span>
+          </div>
+          ${rows.map(r => `
+            <div class="gen-row">
+              <span>${r.label}</span>
+              <div class="gen-track"><span style="width:${(r.val * 100).toFixed(1)}%;opacity:${r.op}"></span></div>
+              <em>${fixed.format(r.val)}</em>
+            </div>`).join("")}
+        </div>`;
+    }).join("");
+  }
+  if (loss) {
+    $("loss-legend").innerHTML = names.map(name => `<span class="legend-key" style="--reg-color:${colors[name]}">${name}</span>`).join("");
+    $("loss-seed").addEventListener("change", () => {
+      lossHoverIndex = null;
+      $("loss-value").textContent = "";
+      drawLossChart();
+    });
+    $("loss-chart").addEventListener("pointermove", event => {
+      const width = $("loss-chart").clientWidth;
+      const x = event.clientX - $("loss-chart").getBoundingClientRect().left;
+      const last = loss.epochs.length - 1;
+      const idx = Math.max(0, Math.min(last, Math.round((x - 47) * last / (width - 63))));
+      if (lossHoverIndex === idx) return;
+      lossHoverIndex = idx;
+      const sel = $("loss-seed").value;
+      const ser = sel === "mean" ? loss.mean : loss.seeds[sel];
+      const txt = names.map(name => `${name} ${fixed.format(ser[name][idx])}`);
+      $("loss-value").textContent = `Época ${loss.epochs[idx]}: ${txt.join(", ")}`;
+      drawLossChart();
+    });
+    $("loss-chart").addEventListener("pointerleave", () => {
+      lossHoverIndex = null;
+      $("loss-value").textContent = "";
+      drawLossChart();
+    });
+    new ResizeObserver(drawLossChart).observe($("loss-chart-wrap"));
+  }
 }
 
 function route(event) {
@@ -618,6 +771,7 @@ function route(event) {
     $(titleId).focus({preventScroll: true});
   }
   if (active === "resultados") requestAnimationFrame(drawChart);
+  if (active === "metodo") requestAnimationFrame(drawLossChart);
 }
 
 async function loadStudy() {
