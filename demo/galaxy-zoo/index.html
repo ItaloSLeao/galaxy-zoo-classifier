@@ -211,6 +211,23 @@
             <p>Entrega à perda a fração real de votos favoráveis de cada galáxia. Preserva quais exemplos têm consenso forte e quais carregam ambiguidade.</p>
           </article>
         </div>
+
+        <div class="dash-panel target-sim" aria-labelledby="sim-title">
+          <div class="dash-head">
+            <div>
+              <h2 id="sim-title">Simulador de alvo por votação</h2>
+              <p>Arraste o controle para ver qual valor cada regime entrega à <code>BCEWithLogitsLoss</code>.</p>
+            </div>
+            <output id="sim-votes-label" class="sim-output" for="sim-votes">8 de 10 votos “sim”</output>
+          </div>
+          <label class="sim-range-wrap" for="sim-votes">
+            <span class="sr-only">Quantidade de votos a favor de braços espirais em 10 voluntários</span>
+            <input type="range" id="sim-votes" min="0" max="10" step="1" value="8">
+            <div class="sim-ticks" aria-hidden="true"><span>0/10</span><span>2/10</span><span>5/10</span><span>8/10</span><span>10/10</span></div>
+          </label>
+          <div id="sim-bars" class="sim-bars"></div>
+          <p id="sim-note" class="technical"></p>
+        </div>
       </section>
 
       <section class="study-block" aria-labelledby="dataset-title">
@@ -299,6 +316,49 @@
         <div class="callout-box">
           <h3>Como o mapa “Regiões analisadas” é calculado</h3>
           <p>A camada linear multiplica cada um dos 32 canais em uma grade espacial 4 × 4 produzida pelo <code>AdaptiveAvgPool2d</code>. Ao interpolar esses pesos espaciais de volta para os mapas <strong>64 × 64</strong> do Bloco 2 e combiná-los com as ativações da imagem no sentido da classe prevista, obtemos um mapa CAM diretamente derivado dos pesos reais da rede — sem treinar camadas extras nem alterar as previsões.</p>
+        </div>
+      </section>
+
+      <section class="study-block" aria-labelledby="train-title">
+        <div class="section-lead">
+          <h2 id="train-title">Treinamento e convergência</h2>
+          <p>Mesma otimização, mesma sequência de lotes e 20 épocas nas cinco sementes.</p>
+        </div>
+        <div class="hyper-strip" aria-label="Hiperparâmetros de treino">
+          <div><span>Otimizador</span><strong>Adam · lr 0,001</strong></div>
+          <div><span>Função de perda</span><strong>BCEWithLogitsLoss</strong></div>
+          <div><span>Duração</span><strong>20 épocas · lote 32</strong></div>
+          <div><span>Repetições</span><strong>5 sementes (42–46)</strong></div>
+          <div><span>Suavização</span><strong>α = 0,368 (smooth)</strong></div>
+        </div>
+
+        <div class="method-two-col">
+          <section class="dash-panel">
+            <div class="dash-head">
+              <div><h2>Curvas de perda no treino</h2><p>Evolução da perda média por época (1 a 20).</p></div>
+              <label class="seed-select">Semente
+                <select id="loss-seed" aria-label="Semente das curvas de perda">
+                  <option value="mean">Média (5)</option>
+                  <option value="42">42</option>
+                  <option value="43">43</option>
+                  <option value="44">44</option>
+                  <option value="45">45</option>
+                  <option value="46">46</option>
+                </select>
+              </label>
+            </div>
+            <div class="chart" id="loss-chart-wrap"><canvas id="loss-chart" aria-label="Curvas de perda nas 20 épocas de treino" role="img"></canvas></div>
+            <div class="chart-caption"><div id="loss-legend" class="chart-legend"></div><span id="loss-value" aria-live="polite"></span></div>
+            <p class="technical">Os pisos de perda diferem porque a entropia mínima do alvo binário (<em>hard</em>) é zero, enquanto alvos contínuos/suavizados têm entropia positiva.</p>
+          </section>
+
+          <section class="dash-panel">
+            <div class="dash-head">
+              <div><h2>Generalização entre partições</h2><p>F1-macro médio das cinco sementes no treino, validação e teste.</p></div>
+            </div>
+            <div id="generalization-bars" class="gen-bars"></div>
+            <p class="technical">A distância média entre treino e validação fica próxima de 3,5 p.p., indicando boa generalização com 5.601 parâmetros e ganho preservado no teste oficial.</p>
+          </section>
         </div>
       </section>
     </div>
