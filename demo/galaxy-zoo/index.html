@@ -409,6 +409,54 @@
           <p id="matrix-summary" class="technical" aria-live="polite"></p>
         </section>
       </div>
+      <section id="analysis-section" class="analysis-grid" aria-label="Análises aprofundadas do teste" hidden>
+        <div class="analysis-two-col">
+          <section class="dash-panel">
+            <div class="dash-head">
+              <div><h2>Métricas completas no teste</h2><p>Média das cinco sementes em 10.522 galáxias.</p></div>
+            </div>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela comparativa de métricas no teste oficial">
+              <table id="summary-table" class="summary-table"></table>
+            </div>
+          </section>
+
+          <section class="dash-panel">
+            <div class="dash-head">
+              <div><h2>Contrastes pareados (Bootstrap)</h2><p>Diferença média de F1-macro com IC de 95% (2.000 reamostragens).</p></div>
+            </div>
+            <div id="contrasts-list" class="contrasts-list"></div>
+            <p class="technical">Reamostragem pareada por galáxia e estratificada por classe, mantendo os cinco modelos de cada regime fixos.</p>
+          </section>
+        </div>
+
+        <div class="analysis-two-col">
+          <section class="dash-panel">
+            <div class="dash-head">
+              <div><h2>Calibração em duas referências</h2><p>Alinhamento entre o escore previsto e a referência observada.</p></div>
+              <div id="cal-ref-switch" class="switch" role="group" aria-label="Referência da calibração">
+                <button type="button" value="fracao" aria-pressed="true">Fração de votos</button>
+                <button type="button" value="maioria" aria-pressed="false">Maioria</button>
+              </div>
+            </div>
+            <div class="chart" id="cal-chart-wrap"><canvas id="cal-chart" aria-label="Curva de calibração dos três regimes" role="img"></canvas></div>
+            <div class="chart-caption"><div id="cal-legend" class="chart-legend"></div><span id="cal-value" aria-live="polite"></span></div>
+            <div id="ece-strip" class="ece-strip"></div>
+          </section>
+
+          <section class="dash-panel">
+            <div class="dash-head">
+              <div><h2>Onde o ganho aparece</h2><p>F1-macro e saldo líquido médio de acertos por estrato.</p></div>
+              <div id="strata-switch" class="switch" role="group" aria-label="Tipo de estrato">
+                <button type="button" value="margem" aria-pressed="true">Margem</button>
+                <button type="button" value="faixa_votos" aria-pressed="false">Votos</button>
+              </div>
+            </div>
+            <div id="strata-list" class="strata-list"></div>
+            <p class="technical">O saldo indica quantas galáxias a mais o <em>soft</em> acertou sobre o <em>smooth</em> por semente, em média, dentro de cada faixa.</p>
+          </section>
+        </div>
+      </section>
+
       <section class="examples-section" aria-labelledby="examples-title" hidden>
         <div class="section-lead">
           <h2 id="examples-title">Exemplos do teste</h2>
