@@ -80,9 +80,9 @@ function drawAttentionOverlay(canvas, mapBytes, size) {
     let r, g, b;
     if (v < 0.55) {
       const t = v / 0.55;
-      r = Math.round(73 + (196 - 73) * t);
-      g = Math.round(214 + (242 - 214) * t);
-      b = Math.round(232 + (211 - 232) * t);
+      r = Math.round(184 + (196 - 184) * t);
+      g = Math.round(110 + (242 - 110) * t);
+      b = Math.round(255 + (211 - 255) * t);
     } else {
       const t = (v - 0.55) / 0.45;
       r = Math.round(196 + (255 - 196) * t);
@@ -526,7 +526,7 @@ function drawThresholdChart() {
 
   const officialIdx = vals.findIndex(v => Math.abs(v - 0.5) < 1e-6);
   if (officialIdx >= 0) {
-    ctx.strokeStyle = "#8ff4ff88";
+    ctx.strokeStyle = "#cc8bff88";
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.moveTo(xAt(officialIdx), top);
