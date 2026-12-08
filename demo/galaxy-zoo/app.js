@@ -22,8 +22,12 @@ let imageRequest = null;
 let currentImage = null;
 let activeObjectUrl = null;
 let imageVersion = 0;
+let currentPrediction = null;
+let attentionRegime = "soft";
 let selectedExample = null;
 let exampleRequest = null;
+let examplePrediction = null;
+let exampleAttentionRegime = "soft";
 
 function status(id, message, error = false) {
   $(id).textContent = message;
@@ -54,17 +58,112 @@ function renderVerdict(logits) {
   verdict.hidden = false;
 }
 
+function decodeBase64Bytes(encoded) {
+  const raw = atob(encoded);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+function drawAttentionOverlay(canvas, mapBytes, size) {
+  if (!mapBytes || !size) {
+    canvas.hidden = true;
+    return;
+  }
+  const off = document.createElement("canvas");
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext("2d");
+  const img = octx.createImageData(size, size);
+  for (let i = 0; i < mapBytes.length; i++) {
+    const v = mapBytes[i] / 255;
+    let r, g, b;
+    if (v < 0.55) {
+      const t = v / 0.55;
+      r = Math.round(73 + (196 - 73) * t);
+      g = Math.round(214 + (242 - 214) * t);
+      b = Math.round(232 + (211 - 232) * t);
+    } else {
+      const t = (v - 0.55) / 0.45;
+      r = Math.round(196 + (255 - 196) * t);
+      g = Math.round(242 + (209 - 242) * t);
+      b = Math.round(211 + (102 - 211) * t);
+    }
+    const alpha = Math.round(Math.pow(v, 1.35) * 205);
+    const p = i * 4;
+    img.data[p] = r;
+    img.data[p + 1] = g;
+    img.data[p + 2] = b;
+    img.data[p + 3] = alpha;
+  }
+  octx.putImageData(img, 0, 0);
+
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, 256, 256);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(off, 0, 0, 256, 256);
+  canvas.hidden = false;
+}
+
+function renderClassifierAttention() {
+  const toggle = $("attention-toggle");
+  const canvas = $("attention-canvas");
+  const regimesBar = $("attention-regimes");
+  const meta = $("attention-meta");
+  const hasMaps = Boolean(currentPrediction?.maps?.length);
+  toggle.disabled = !hasMaps;
+  if (!hasMaps || !toggle.checked) {
+    canvas.hidden = true;
+    regimesBar.hidden = true;
+    meta.hidden = true;
+    return;
+  }
+  const index = names.indexOf(attentionRegime);
+  drawAttentionOverlay(canvas, currentPrediction.maps[index], currentPrediction.mapSize);
+  regimesBar.hidden = false;
+  for (const button of regimesBar.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.value === attentionRegime));
+  }
+  const spiral = predictsSpiral(currentPrediction.logits[index]);
+  $("attention-note").textContent =
+    `CAM 64×64 (${attentionRegime}): áreas destacadas pesaram para ${spiral ? "presença de braços espirais" : "ausência de braços espirais"}.`;
+  meta.hidden = false;
+}
+
+function renderExampleAttention() {
+  const toggle = $("example-attention-toggle");
+  const canvas = $("example-attention-canvas");
+  const regimesBar = $("example-attention-regimes");
+  const hasMaps = Boolean(examplePrediction?.maps?.length);
+  toggle.disabled = !hasMaps;
+  if (!hasMaps || !toggle.checked) {
+    canvas.hidden = true;
+    regimesBar.hidden = true;
+    return;
+  }
+  const index = names.indexOf(exampleAttentionRegime);
+  drawAttentionOverlay(canvas, examplePrediction.maps[index], examplePrediction.mapSize);
+  regimesBar.hidden = false;
+  for (const button of regimesBar.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.value === exampleAttentionRegime));
+  }
+}
+
 async function requestPrediction(image, seed, signal) {
   if (staticMode) {
     if (!window.galaxyInference) throw new Error("Não foi possível carregar o classificador.");
-    return window.galaxyInference.predict(image, seed, signal);
+    return window.galaxyInference.predictDetailed(image, seed, signal);
   }
   const response = await fetch("/api/predict?seed=" + encodeURIComponent(seed), {
     method: "POST", body: image, signal,
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "Não foi possível classificar a imagem.");
-  return result.logits;
+  const maps = Array.isArray(result.maps) ? result.maps.map(decodeBase64Bytes) : null;
+  return {logits: result.logits, maps, mapSize: result.mapSize || 64};
 }
 
 async function predictCurrent() {
@@ -72,16 +171,20 @@ async function predictCurrent() {
   imageRequest?.abort();
   imageRequest = new AbortController();
   const {signal} = imageRequest;
+  currentPrediction = null;
+  renderClassifierAttention();
   renderScores("model-scores", null);
   $("model-verdict").hidden = true;
   status("status", "Calculando as três previsões…");
   const seed = $("infer-seed").value;
 
   try {
-    const logits = await requestPrediction(currentImage, seed, signal);
+    const prediction = await requestPrediction(currentImage, seed, signal);
     if (signal.aborted) return;
-    renderScores("model-scores", logits);
-    renderVerdict(logits);
+    currentPrediction = prediction;
+    renderScores("model-scores", prediction.logits);
+    renderVerdict(prediction.logits);
+    renderClassifierAttention();
     status("status", "Previsões atualizadas.");
   } catch (error) {
     if (!signal.aborted) status("status", error.message, true);
@@ -112,7 +215,7 @@ async function showImage(file) {
 
     $("photo").src = source;
     $("photo").alt = "Galáxia enviada para classificação";
-    $("photo").hidden = false;
+    $("photo-box").hidden = false;
     $("photo-placeholder").hidden = true;
     $("photo-label").textContent = "Imagem enviada";
     $("replace-photo-label").textContent = "Trocar imagem";
@@ -162,6 +265,13 @@ function setupClassifier() {
     upload(event.dataTransfer.files[0]);
   });
   $("infer-seed").addEventListener("change", predictCurrent);
+  $("attention-toggle").addEventListener("change", renderClassifierAttention);
+  for (const button of $("attention-regimes").querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      attentionRegime = button.value;
+      renderClassifierAttention();
+    });
+  }
   renderScores("model-scores", null);
 }
 
@@ -171,15 +281,19 @@ async function predictExample() {
   exampleRequest = new AbortController();
   const {signal} = exampleRequest;
   const seed = $("example-seed").value;
+  examplePrediction = null;
+  renderExampleAttention();
   renderScores("example-scores", null);
   status("example-status", "Calculando as três previsões…");
   try {
     const sample = await fetch(selectedExample.image, {signal});
     if (!sample.ok) throw new Error("Não foi possível carregar a imagem de exemplo.");
     const image = await sample.blob();
-    const logits = await requestPrediction(image, seed, signal);
+    const prediction = await requestPrediction(image, seed, signal);
     if (signal.aborted) return;
-    renderScores("example-scores", logits);
+    examplePrediction = prediction;
+    renderScores("example-scores", prediction.logits);
+    renderExampleAttention();
     status("example-status", "Previsões atualizadas.");
   } catch (error) {
     if (!signal.aborted) status("example-status", error.message, true);
@@ -218,6 +332,13 @@ function setupExamples() {
     $("examples").appendChild(button);
   }
   $("example-seed").addEventListener("change", predictExample);
+  $("example-attention-toggle").addEventListener("change", renderExampleAttention);
+  for (const button of $("example-attention-regimes").querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      exampleAttentionRegime = button.value;
+      renderExampleAttention();
+    });
+  }
   $("examples").closest("section").hidden = study.samples.length === 0;
 }
 
