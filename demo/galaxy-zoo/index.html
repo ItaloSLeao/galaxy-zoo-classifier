@@ -124,8 +124,8 @@
             <label class="seed-select">Semente <select id="infer-seed" aria-label="Semente da inferência"></select></label>
           </div>
           <div class="predict-meta">
-            <p class="predict-label">Escore para presença de braços espirais</p>
-            <p class="technical">O limiar de classificação é 0,50. O escore vem da saída sigmoide do modelo.</p>
+            <p class="predict-label">Score para presença de braços espirais</p>
+            <p class="technical">O limiar de classificação é 0,50. O score vem da saída sigmoide do modelo.</p>
           </div>
           <div id="model-scores" class="score-list"></div>
           <div aria-live="polite">
@@ -152,13 +152,13 @@
         </article>
         <article class="guide-card" style="--card-accent:var(--mint)">
           <span class="card-tag">Explicabilidade</span>
-          <h3>Como ler escores e regiões</h3>
+          <h3>Como ler scores e regiões</h3>
           <p>O limiar oficial é <strong>0,50</strong> (logit ≥ 0). Ao ativar <em>Regiões analisadas</em>, o mapa CAM 64 × 64 destaca onde a segunda convolução mais pesou para a decisão do regime selecionado.</p>
         </article>
         <article class="guide-card" style="--card-accent:var(--starlight)">
           <span class="card-tag">Domínio</span>
           <h3>Por que pode errar fora do GZ2</h3>
-          <p>Os 15 modelos foram treinados apenas com galáxias centradas do Galaxy Zoo 2. Imagens fora desse domínio também produzem um escore, sem garantia de calibração.</p>
+          <p>Os 15 modelos foram treinados apenas com galáxias centradas do Galaxy Zoo 2. Imagens fora desse domínio também produzem um score, sem garantia de calibração.</p>
         </article>
       </div>
     </div>
@@ -182,7 +182,7 @@
     <div class="shell content method-content">
       <section class="study-block" aria-labelledby="problem-title">
         <div class="section-lead">
-          <h2 id="problem-title">Uma galáxia entra, um escore sai</h2>
+          <h2 id="problem-title">Uma galáxia entra, um score sai</h2>
           <p>Formulação do problema e comparação dos três regimes de supervisão.</p>
         </div>
         <div class="guide-cards">
@@ -193,7 +193,7 @@
           </article>
           <article class="guide-card" style="--card-accent:var(--mint)">
             <span class="card-tag">Saída</span>
-            <h3>Logit e escore sigmoide</h3>
+            <h3>Logit e score sigmoide</h3>
             <p>Classificação binária da pergunta sobre braços espirais com limiar fixo em <strong>0,50</strong> (logit ≥ 0).</p>
           </article>
           <article class="guide-card" style="--card-accent:var(--starlight)">
@@ -438,7 +438,7 @@
         <div class="analysis-two-col">
           <section class="dash-panel">
             <div class="dash-head">
-              <div><h2>Calibração em duas referências</h2><p>Alinhamento entre o escore previsto e a referência observada.</p></div>
+              <div><h2>Calibração em duas referências</h2><p>Alinhamento entre o score previsto e a referência observada.</p></div>
               <div id="cal-ref-switch" class="switch" role="group" aria-label="Referência da calibração">
                 <button type="button" value="fracao" aria-pressed="true">Fração de votos</button>
                 <button type="button" value="maioria" aria-pressed="false">Maioria</button>
@@ -504,7 +504,7 @@
               <h3 id="example-predict-title">Previsões</h3>
               <label class="seed-select">Semente <select id="example-seed" aria-label="Semente do exemplo"></select></label>
             </div>
-            <p class="predict-label">Escore para presença de braços espirais</p>
+            <p class="predict-label">Score para presença de braços espirais</p>
             <div id="example-scores" class="score-list"></div>
             <p id="example-status" class="status" role="status"></p>
           </section>
@@ -523,7 +523,7 @@
           </article>
           <article class="guide-card" style="--card-accent:var(--hologram)">
             <span class="card-tag">Calibração</span>
-            <h3>Escores mais fiéis aos votos</h3>
+            <h3>Scores mais fiéis aos votos</h3>
             <p>Contra a fração de votos dos voluntários, o regime <em>soft</em> reduziu o erro de calibração (ECE) para <strong>0,0338</strong>, contra 0,0608 do <em>smooth</em> e 0,0724 do <em>hard</em>.</p>
           </article>
           <article class="guide-card" style="--card-accent:var(--smooth)">
@@ -541,7 +541,7 @@
         <div class="limitations-panel">
           <div>
             <h3>Limitações e escopo</h3>
-            <p>Os resultados se aplicam à revisão <code>7d1040d</code> do Galaxy Zoo 2 e aos critérios de inclusão adotados. A <em>SpiralCNN</em> (5.601 parâmetros, entrada 128 × 128) prioriza contraste experimental controlado, não acurácia máxima absoluta; escores em fotos externas não são probabilidades calibradas.</p>
+            <p>Os resultados se aplicam à revisão <code>7d1040d</code> do Galaxy Zoo 2 e aos critérios de inclusão adotados. A <em>SpiralCNN</em> (5.601 parâmetros, entrada 128 × 128) prioriza contraste experimental controlado, não acurácia máxima absoluta; scores em fotos externas não são probabilidades calibradas.</p>
           </div>
           <div class="project-links">
             <a class="button small outline" href="https://github.com/ItaloSLeao/galaxy-zoo-classifier" target="_blank" rel="noopener noreferrer">Repositório no GitHub</a>
