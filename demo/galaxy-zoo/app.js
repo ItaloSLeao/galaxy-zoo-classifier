@@ -441,7 +441,7 @@ function drawChart() {
   const left = 47, right = width - 16, top = 21, bottom = height - 33;
   const xAt = i => left + i * (right - left) / (seeds.length - 1);
   const yAt = value => bottom - ((value - min) / (max - min || 1)) * (bottom - top);
-  ctx.font = "12px Geist, system-ui, sans-serif";
+  ctx.font = '12px "Falling Sky", system-ui, sans-serif';
   ctx.textBaseline = "middle";
   ctx.textAlign = "right";
   ctx.lineWidth = 1;
@@ -504,7 +504,7 @@ function drawThresholdChart() {
   const xAt = i => left + i * (right - left) / (vals.length - 1);
   const yAt = value => bottom - ((value - min) / (max - min || 1)) * (bottom - top);
 
-  ctx.font = "12px Geist, system-ui, sans-serif";
+  ctx.font = '12px "Falling Sky", system-ui, sans-serif';
   ctx.textBaseline = "middle";
   ctx.textAlign = "right";
   ctx.lineWidth = 1;
@@ -575,7 +575,7 @@ function drawCalibrationChart() {
   const xAt = v => left + v * (right - left);
   const yAt = v => bottom - v * (bottom - top);
 
-  ctx.font = "12px Geist, system-ui, sans-serif";
+  ctx.font = '12px "Falling Sky", system-ui, sans-serif';
   ctx.textBaseline = "middle";
   ctx.lineWidth = 1;
   for (let t = 0; t <= 1.001; t += 0.25) {
@@ -933,7 +933,7 @@ function drawLossChart() {
   const xAt = i => left + i * (right - left) / (epochs.length - 1);
   const yAt = value => bottom - ((value - min) / (max - min || 1)) * (bottom - top);
 
-  ctx.font = "12px Geist, system-ui, sans-serif";
+  ctx.font = '12px "Falling Sky", system-ui, sans-serif';
   ctx.textBaseline = "middle";
   ctx.textAlign = "right";
   ctx.lineWidth = 1;
