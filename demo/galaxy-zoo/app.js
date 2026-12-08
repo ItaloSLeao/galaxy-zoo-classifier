@@ -854,7 +854,6 @@ function setupHero() {
   const hero = $("cover");
   const space = $("space-viewport");
   const toggle = $("motion-toggle");
-  const tip = toggle?.querySelector(".brand-ii-tip");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let paused = false;
 
@@ -866,7 +865,6 @@ function setupHero() {
     toggle.disabled = reducedMotion.matches;
     toggle.setAttribute("aria-pressed", String(!animate));
     toggle.setAttribute("aria-label", animate ? "Pausar animações" : "Retomar animações");
-    if (tip) tip.textContent = animate ? "⏸ pausar animações" : "▶ retomar animações";
   }
 
   toggle?.addEventListener("click", () => {
@@ -890,7 +888,6 @@ function setupAudio() {
   const UNLOCK_EVENTS = ["pointerdown", "touchend", "click", "keydown"];
 
   const toggle = $("sound-toggle");
-  const tip = toggle?.querySelector(".sound-tip");
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
 
   let useFallback = !AudioCtx || location.protocol === "file:";
@@ -928,7 +925,6 @@ function setupAudio() {
     if (soundEnabled && !playing) toggle.setAttribute("data-pending", "true");
     else toggle.removeAttribute("data-pending");
     if (!playing) toggle.removeAttribute("data-r2d2");
-    if (tip) tip.textContent = playing ? "🔇 silenciar som" : "🔊 ativar som";
   }
 
   function clearScreamTimer() {

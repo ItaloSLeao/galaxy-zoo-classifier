@@ -44,9 +44,6 @@ button,a,select{-webkit-tap-highlight-color:transparent}
 .brand-ii:hover,.brand-ii:focus-visible{color:var(--hologram);text-shadow:0 0 11px #cc8bff88;transform:scale(1.06)}
 .brand-ii[aria-pressed="true"]:hover,.brand-ii[aria-pressed="true"]:focus-visible{color:var(--starlight);text-shadow:0 0 11px #f6d39a7a}
 .brand-ii:disabled{cursor:default;pointer-events:none}
-.brand-ii-tip{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,-4px);padding:4px 9px;border-radius:999px;border:1px solid #563a78;background:#130b1df2;color:#f3e6ff;font:500 .72rem/1.2 var(--sans);text-transform:none;letter-spacing:.01em;white-space:nowrap;opacity:0;pointer-events:none;box-shadow:0 6px 18px #0009;transition:opacity .18s,transform .18s;z-index:20}
-.brand-ii:hover .brand-ii-tip,.brand-ii:focus-visible .brand-ii-tip{opacity:1;transform:translate(-50%,0)}
-.brand-ii[aria-pressed="true"] .brand-ii-tip{border-color:#6e5b3f;color:var(--starlight)}
 .brand-mark{width:24px;height:24px;flex:none;color:var(--mint);stroke-width:3.2}
 nav{align-self:stretch;display:flex;gap:23px;align-items:stretch}
 nav a{display:flex;align-items:center;text-decoration:none;color:var(--sub);font-size:.83rem;position:relative;white-space:nowrap}
@@ -64,8 +61,6 @@ nav a[aria-current]::after{content:"";position:absolute;bottom:-1px;height:2px;l
 .sound-toggle[aria-pressed="false"] .sound-wave{opacity:0}
 .sound-toggle[aria-pressed="true"] .sound-mute-slash{opacity:0}
 .sound-toggle[aria-pressed="true"] .sound-wave-outer{animation:sound-pulse 2.2s ease-in-out infinite}
-.sound-tip{position:absolute;top:calc(100% + 10px);right:0;transform:translateY(-4px);padding:4px 9px;border-radius:999px;border:1px solid #563a78;background:#130b1df2;color:#f3e6ff;font:500 .72rem/1.2 var(--sans);text-transform:none;letter-spacing:.01em;white-space:nowrap;opacity:0;pointer-events:none;box-shadow:0 6px 18px #0009;transition:opacity .18s,transform .18s;z-index:20}
-.sound-toggle:hover .sound-tip,.sound-toggle:focus-visible .sound-tip{opacity:1;transform:translateY(0)}
 .hero {
   min-height: clamp(470px, 45vw, 625px);
   position: relative;
