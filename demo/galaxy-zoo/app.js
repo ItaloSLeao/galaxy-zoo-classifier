@@ -1007,7 +1007,7 @@ function setupMethodView() {
             return `
               <div class="vote-row">
                 <span class="vote-row-label">${row.label}</span>
-                <div class="vote-bar" title="${number.format(row.pos)} com braços · ${number.format(row.neg)} sem braços">
+                <div class="vote-bar" title="${number.format(row.pos)} com braços e ${number.format(row.neg)} sem braços">
                   <span class="vote-bar-pos" style="width:${(widthPct * posPct / 100).toFixed(1)}%"></span>
                   <span class="vote-bar-neg" style="width:${(widthPct * negPct / 100).toFixed(1)}%"></span>
                 </div>
