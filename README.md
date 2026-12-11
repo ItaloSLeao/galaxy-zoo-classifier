@@ -187,7 +187,7 @@ O primeiro argumento aponta para a pasta de dados. O segundo aponta para os cinc
 
 ## Créditos
 
-### Ítalo Leão
+### Grupo 6
 
 Ciência da Computação na Universidade Estadual do Sudoeste da Bahia (UESB).
 
