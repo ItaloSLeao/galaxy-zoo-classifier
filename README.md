@@ -115,7 +115,7 @@ Com **Python 3.11 ou superior**, crie o ambiente na raiz do projeto.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[train,data]'
+python -m pip install -r requirements.txt
 ```
 
 A demo usa os cinco ZIPs de treino final, um por semente, e o ZIP com as previsões do teste oficial. O servidor procura os arquivos nesta estrutura por padrão.

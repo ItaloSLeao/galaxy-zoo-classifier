@@ -1,0 +1,5 @@
+torch>=2.5,<3
+Pillow>=10,<13
+huggingface-hub
+pyarrow
+-e .
