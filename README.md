@@ -4,7 +4,7 @@
 
 <div align="center">
 
-# 🌌 Galaxy Soft · Rótulos Suaves no Galaxy Zoo 2
+# 🌌 Galaxy Soft - Rótulos Suaves no Galaxy Zoo 2
 
 ### 🪐 *Quando oito observadores enxergam braços espirais em uma galáxia e dois discordam, que sinal a rede neural deve aprender?* 🪐
 
@@ -74,27 +74,7 @@ Este projeto investiga se preservar essa incerteza coletiva durante o treinament
 
 **Hipótese:** se `soft` batesse apenas `hard`, o ganho poderia vir simplesmente da regularização dos logits (efeito clássico de *label smoothing*). Superar `smooth` — que aplica exatamente o mesmo recuo médio em direção a $0{,}5$ — demonstra que **a fração de votos por galáxia carrega informação morfológica útil**. No teste oficial com **10.522 galáxias**, o regime `soft` venceu os dois controles nas **5 de 5 sementes**.
 
----
-
-## 🚀 Autor
-
-<div align="center">
-<table>
-<tr>
-<td align="center">
-<a href="https://github.com/ItaloSLeao">
-<img src="https://github.com/ItaloSLeao.png" width="90" alt="Ítalo Leão"/><br/>
-<sub><b>Ítalo Leão</b></sub><br/>
-<sub>Ciência da Computação · UESB</sub>
-</a>
-</td>
-</tr>
-</table>
-</div>
-
----
-
-## 🪐 Etapas da missão
+## 🧑‍🚀 Etapas da missão galáctica
 
 | Etapa | Descrição | Código / Artefato | Notebook registrado |
 |:---:|---|---|---|
@@ -350,7 +330,7 @@ Na semente `42`, preservar a votação individual de cada galáxia rendeu **+2,3
 
 ---
 
-## 🎮 Holocron interativo e inferência no navegador
+## 🎮 Demo interativo e inferência no navegador
 
 🌐 **Acesse ao vivo:** **[italosleao.github.io/galaxy-zoo-classifier](https://italosleao.github.io/galaxy-zoo-classifier/)**
 
@@ -545,14 +525,13 @@ A rotina confere o `code_commit.txt` de cada pacote ZIP, garante interseção va
 
 - Projeto **acadêmico** desenvolvido para a disciplina **Tópicos Avançados em Sistemas Inteligentes (Visão Computacional)** do curso de Ciência da Computação da **Universidade Estadual do Sudoeste da Bahia (UESB)**.
 - **Dados astronômicos:** imagens e contagens de votos do levantamento [Galaxy Zoo 2](https://huggingface.co/datasets/mwalmsley/gz2), distribuídos sob a licença [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). A árvore morfológica e o protocolo de coleta cidadã estão descritos em [Willett et al. (2013), *MNRAS*, 435(4), 2835–2860](https://doi.org/10.1093/mnras/stt1458).
-- **Ambientação visual da demo:** mosaico telescópico da galáxia espiral *Messier 101* e campo estelar profundo do *European Southern Observatory (ESO)*; referências visuais e sonoras inspiradas em *Star Wars* utilizadas exclusivamente para fins educacionais e demonstrativos, sem fins comerciais.
 
 <div align="center">
 
 <br/>
 
-🌌 *“Em uma galáxia muito, muito distante... até a discordância entre observadores ilumina os braços espirais.”* 🪐
+🌌 *“Em uma galáxia muito, muito distante...três modelos pelos seus braços espirais.”*
 
-<sub><b>Galaxy Soft · UESB · Ciência da Computação · TASI 2026.2</b></sub>
+<sub><b>Galaxy Soft - UESB - Ciência da Computação - TASI 2026.2</b></sub>
 
 </div>
